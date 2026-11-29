@@ -291,6 +291,45 @@
   .note{color:var(--muted);font-size:12.5px;margin-top:16px;font-style:italic;}
   .note.gold{color:var(--gold);font-style:normal;}
 
+  /* Off-site booth selection */
+  body.booth-selection .summary-col,
+  body.booth-selection .mobile-bar{display:none;}
+  body.booth-selection .wrap{padding-bottom:32px;}
+  .booth-compare{border:0;margin:0;padding:0;min-width:0;}
+  .booth-compare legend{padding:0;margin-bottom:12px;font-size:13px;color:var(--muted);}
+  .booth-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+  .booth-option{
+    display:flex;flex-direction:column;min-width:0;text-align:left;
+    font:inherit;color:var(--text);padding:18px;box-shadow:none;
+  }
+  .booth-option[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 1px var(--red);}
+  .booth-option:focus-visible,.booth-summary summary:focus-visible{outline:2px solid var(--red);outline-offset:3px;}
+  .booth-option .pkg-name{line-height:1.2;min-height:2.4em;}
+  .booth-option .pkg-price{margin:4px 0 12px;}
+  .booth-dimensions{
+    display:block;width:100%;padding-top:12px;border-top:1px solid var(--border);
+    font-size:14px;line-height:1.5;
+  }
+  .booth-availability{margin-top:8px;font-size:12px;line-height:1.45;color:var(--muted);}
+  .booth-details,.booth-summary{
+    margin-top:18px;padding:16px 18px;background:var(--panel);
+    border:1px solid var(--border);border-radius:10px;
+  }
+  .booth-details h3{font-size:17px;}
+  .booth-details ul{padding-left:20px;margin:10px 0;font-size:14px;line-height:1.6;color:var(--muted);}
+  .booth-details li + li{margin-top:3px;}
+  .booth-cover{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-size:13px;line-height:1.6;}
+  .booth-delivery{display:flex;align-items:flex-start;gap:10px;margin-top:16px;font-size:14px;line-height:1.5;}
+  .booth-delivery input{flex:none;margin:3px 0 0;width:18px;height:18px;accent-color:var(--red);}
+  .booth-summary summary{cursor:pointer;line-height:1.5;font-weight:600;}
+  .booth-summary-total{color:var(--red);margin-left:8px;white-space:nowrap;}
+  .booth-summary-body{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}
+  .booth-next{justify-content:flex-end;margin-top:18px;}
+  @media(max-width:700px){
+    .booth-options{grid-template-columns:minmax(0,1fr);gap:12px;}
+    .booth-option .pkg-name{min-height:0;}
+  }
+
   /* Addons */
   .addon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
   .addon-card{
@@ -492,16 +531,31 @@
         <div class="step" data-step="boothSelect">
           <button type="button" class="change-type-link" id="changeBookingTypeFromBooth">&#8592; Change Booking Type</button>
           <h2>Select Your Booth</h2>
-          <div class="step-sub">Choose your booth size for an off-site rental.</div>
-          <div class="pkg-grid" id="boothTypeContainer"></div>
-          <p class="note">Your custom cover includes the Vogue-style header, event date, barcode, up to 4 phrases, and up to 2 colors. A fully custom header is available for an additional $50.</p>
-          <label class="field" style="display:flex;align-items:center;gap:10px;flex-direction:row;margin-top:20px;">
-            <input type="checkbox" id="outsideDeliveryArea" style="width:auto;">
-            <span style="font-size:13px;color:var(--muted);text-transform:none;">My event is outside 30 minutes of Spring, TX 77373 (+$75 delivery fee)</span>
+          <div class="step-sub">Choose a size and see pricing for your off-site rental.</div>
+          <fieldset class="booth-compare">
+            <legend>Dimensions are listed as height × width × depth.</legend>
+            <div class="booth-options" id="boothTypeContainer"></div>
+          </fieldset>
+          <section class="booth-details" aria-labelledby="boothDetailsTitle">
+            <h3 id="boothDetailsTitle">With every off-site rental</h3>
+            <ul>
+              <li>Full-day rental with setup and pickup</li>
+              <li>Delivery included within 30 minutes of Spring, TX 77373. A <span id="boothDeliveryFee"></span> fee applies beyond that area.</li>
+              <li>An electrical outlet is required at your venue</li>
+              <li>Photography services not included</li>
+            </ul>
+            <p class="booth-cover"><strong>Custom cover</strong><br>Your custom cover includes the Vogue-style header, event date, barcode, up to 4 phrases, and up to 2 colors. A fully custom header is available for an additional $50.</p>
+          </section>
+          <label class="booth-delivery">
+            <input type="checkbox" id="outsideDeliveryArea">
+            <span>My event is outside 30 minutes of Spring, TX 77373 (+<span id="boothDeliveryOptionFee"></span> delivery fee)</span>
           </label>
-          <div class="btn-row">
-            <div></div>
-            <button class="btn btn-primary" id="nextBoothSelect" disabled>Next</button>
+          <details class="booth-summary" id="boothOrderSummary">
+            <summary>Order Summary <span class="booth-summary-total" id="boothSummaryTotal" aria-live="polite"></span></summary>
+            <div class="booth-summary-body" id="boothSummaryBody"></div>
+          </details>
+          <div class="btn-row booth-next">
+            <button type="button" class="btn btn-primary" id="nextBoothSelect" disabled>Next</button>
           </div>
         </div>
 
@@ -1480,7 +1534,17 @@ function summaryHtml(){
 function updateSummary(){
   document.getElementById('summaryBody').innerHTML = summaryHtml();
   document.getElementById('mobileBarBody').innerHTML = summaryHtml();
-  document.getElementById('mobileBarTotal').textContent = fmtMoney(calcSubtotal());
+  const subtotal = fmtMoney(calcSubtotal());
+  document.getElementById('mobileBarTotal').textContent = subtotal;
+  if (state.step === 'boothSelect') {
+    const selected = state.package;
+    const delivery = deliveryFee();
+    document.getElementById('boothSummaryTotal').textContent = selected ? subtotal : '';
+    document.getElementById('boothSummaryBody').innerHTML = selected
+      ? `<div class="sum-row"><span>${selected.name}</span><span>${fmtMoney(selected.price)}</span></div>
+         ${delivery ? `<div class="sum-row"><span>Outside-area delivery</span><span>${fmtMoney(delivery)}</span></div>` : ''}`
+      : '<div class="sum-empty">Choose a booth to see your estimated subtotal.</div>';
+  }
 }
 
 document.getElementById('mobileBarToggle').addEventListener('click', () => {
@@ -1507,6 +1571,7 @@ function renderProgressBar(){
 }
 
 function showLanding(){
+  document.body.classList.remove('booth-selection');
   document.body.classList.add('landing');
 }
 
@@ -1534,20 +1599,21 @@ function resetToLanding(){
 function renderBoothOptions(){
   const container = document.getElementById('boothTypeContainer');
   container.innerHTML = '';
-  const commonIncludes = [
-    'Full-day rental with setup and pickup',
-    `Delivery included within 30 minutes of Spring, TX 77373 (outside area adds ${fmtMoney(PRICING.booth.outsideDeliveryFee)})`,
-    'An electrical outlet is required at your venue',
-    'Photography services not included'
-  ];
+  const outsideFee = fmtMoney(PRICING.booth.outsideDeliveryFee);
+  document.getElementById('boothDeliveryFee').textContent = outsideFee;
+  document.getElementById('boothDeliveryOptionFee').textContent = outsideFee;
+  document.getElementById('boothOrderSummary').open = false;
   ['mini', 'mid', 'fullSize'].forEach(key => {
     const booth = PRICING.booth[key];
-    const card = document.createElement('div');
-    card.className = 'pkg-card' + (state.boothType === key ? ' selected' : '');
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'pkg-card booth-option';
+    card.setAttribute('aria-pressed', String(state.boothType === key));
     card.innerHTML = `
-      <div class="pkg-name">${booth.name}</div>
-      <div class="pkg-price">${fmtMoney(booth.price)}</div>
-      <ul class="pkg-includes"><li>Dimensions (H × W × D): ${booth.dimensions}</li>${commonIncludes.map(item => `<li>${item}</li>`).join('')}${key === 'mid' ? '<li>Availability confirmed by our team</li>' : ''}</ul>
+      <span class="pkg-name">${booth.name}</span>
+      <span class="pkg-price">${fmtMoney(booth.price)}</span>
+      <span class="booth-dimensions">${booth.dimensions}</span>
+      ${key === 'mid' ? '<span class="booth-availability">Availability confirmed by our team</span>' : ''}
     `;
     card.addEventListener('click', () => {
       if (state.boothType !== key) {
@@ -1559,7 +1625,9 @@ function renderBoothOptions(){
       state.boothType = key;
       state.package = { type:'booth', name: booth.name, hours: BOOTH_ONLY_HOURS, price: booth.price, customQuote:false };
       document.getElementById('nextBoothSelect').disabled = false;
-      renderBoothOptions();
+      for (const option of container.children) {
+        option.setAttribute('aria-pressed', String(option === card));
+      }
       updateSummary();
     });
     container.appendChild(card);
@@ -1600,6 +1668,7 @@ document.getElementById('changeBookingType').addEventListener('click', resetToLa
 // ---------- step navigation ----------
 function goToStep(n){
   state.step = n;
+  document.body.classList.toggle('booth-selection', n === 'boothSelect');
   document.querySelectorAll('.step').forEach(el => el.classList.remove('visible'));
   document.querySelector(`.step[data-step="${n}"]`).classList.add('visible');
 
@@ -1623,6 +1692,7 @@ function goToStep(n){
     document.getElementById('changeBookingType').style.display = state.bookingType === 'booth' ? 'none' : '';
     document.getElementById('backToBoothSelect').style.display = state.bookingType === 'booth' ? '' : 'none';
   }
+  if (n === 'boothSelect') updateSummary();
   if (n === 2) renderPackages();
   if (n === 3) renderAddons();
   if (n === 4){
