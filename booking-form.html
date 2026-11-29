@@ -587,7 +587,7 @@
           <h2>Select Your Package</h2>
           <div class="step-sub" id="pkgSub"></div>
           <div id="pkgContainer"></div>
-          <div class="note" id="pkgAddlHourNote">Upgrade a 6-hour Space event to 12 total hours for $800; The Elevated upgrade is $600. Individual additional hours remain $150/hour. Subject to availability and approval.</div>
+          <div class="note" id="pkgAddlHourNote">Upgrade a 6-hour Space or Elevated event to 12 total hours for $600. Individual additional hours remain $150/hour. Subject to availability and approval.</div>
           <div class="btn-row">
             <button class="btn btn-ghost" id="back2" type="button">Back</button>
             <button class="btn btn-primary" id="next2" disabled>Next</button>
@@ -789,21 +789,21 @@ const PRICING = {
   packages: {
     friday: [
       { name: 'The Space',     hours: 6,  price: 1050 },
-      { name: 'The Space',     hours: 12, price: 1850 },
+      { name: 'The Space',     hours: 12, price: 1650 },
       { name: 'The Elevated',    hours: 6,  price: 3000 },
       { name: 'The Elevated',    hours: 12, price: 3600 },
       { name: 'The Signature', hours: 12, price: 4727 }
     ],
     saturday: [
       { name: 'The Space',     hours: 6,  price: 1250 },
-      { name: 'The Space',     hours: 12, price: 2050 },
+      { name: 'The Space',     hours: 12, price: 1850 },
       { name: 'The Elevated',    hours: 6,  price: 3300 },
       { name: 'The Elevated',    hours: 12, price: 3900 },
       { name: 'The Signature', hours: 12, price: 5027 }
     ],
     sunday: [
       { name: 'The Space',     hours: 6,  price: 1050 },
-      { name: 'The Space',     hours: 12, price: 1850 },
+      { name: 'The Space',     hours: 12, price: 1650 },
       { name: 'The Elevated',    hours: 6,  price: 3000 },
       { name: 'The Elevated',    hours: 12, price: 3600 },
       { name: 'The Signature', hours: 12, price: 4727 }
@@ -827,7 +827,7 @@ const PRICING = {
     { name: 'Proposal Setup', price: 210 },
     { name: 'Black Linen',              price: 10,   perUnit: true,  maxQty: 16, includedIn: ['The Elevated', 'The Signature'] },
     { name: 'White Linen',              price: 10,   perUnit: true,  maxQty: 16, includedIn: ['The Elevated', 'The Signature'] },
-    { name: 'Full-Day Upgrade', price: 600, packagePrices: { 'The Space': 800 }, perUnit: false },
+    { name: 'Full-Day Upgrade', price: 600, perUnit: false },
     { name: 'Additional Hour',          price: 150,  perUnit: true,  maxQty: 4  },
     { name: 'Bartender',                price: 0,    customQuote: true },
     { name: 'Security',                 price: 50, security: true, includedIn: ['The Elevated', 'The Signature'] },
@@ -874,7 +874,7 @@ const ADDON_DESCRIPTIONS = {
   'Proposal Setup': 'Includes a heart and flowers.',
   'Black Linen': 'Black linen tablecloths, priced per linen.',
   'White Linen': 'White linen tablecloths, priced per linen.',
-  'Full-Day Upgrade': 'Add 6 hours to a 6-hour venue event for 12 total hours. The Space: $800; The Elevated: $600, subject to availability and approval. Replaces individually selected extra hours.',
+  'Full-Day Upgrade': 'Add 6 hours to a 6-hour venue event for 12 total hours. The upgrade is $600 for The Space or The Elevated, subject to availability and approval. Replaces individually selected extra hours.',
   'Additional Hour': 'Extend your rental at $150 per hour, subject to availability and approval.',
   'Bartender': 'Professional bartending service for your event.',
   'Security': 'Venue-contracted security is a mandatory add-on for every Space booking and is priced separately at $50 per officer per hour. Rare exceptions require prior written owner approval. Security remains included with The Elevated and The Signature. Staffing and coverage are confirmed by Eleven 27.',
