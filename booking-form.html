@@ -319,8 +319,8 @@
   .booth-details ul{padding-left:20px;margin:10px 0;font-size:14px;line-height:1.6;color:var(--muted);}
   .booth-details li + li{margin-top:3px;}
   .booth-cover{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-size:13px;line-height:1.6;}
-  .booth-delivery{display:flex;align-items:flex-start;gap:10px;margin-top:16px;font-size:14px;line-height:1.5;}
-  .booth-delivery input{flex:none;margin:3px 0 0;width:18px;height:18px;accent-color:var(--red);}
+  .booth-option-check{display:flex;align-items:flex-start;gap:10px;margin-top:16px;font-size:14px;line-height:1.5;}
+  .booth-option-check input{flex:none;margin:3px 0 0;width:18px;height:18px;accent-color:var(--red);}
   .booth-summary summary{cursor:pointer;line-height:1.5;font-weight:600;}
   .booth-summary-total{color:var(--red);margin-left:8px;white-space:nowrap;}
   .booth-summary-body{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}
@@ -544,11 +544,15 @@
               <li>An electrical outlet is required at your venue</li>
               <li>Photography services not included</li>
             </ul>
-            <p class="booth-cover"><strong>Custom cover</strong><br>Your custom cover includes the Vogue-style header, event date, barcode, up to 4 phrases, and up to 2 colors. A fully custom header is available for an additional $50.</p>
+            <p class="booth-cover"><strong>Included cover</strong><br>Your cover includes the Vogue-style header, event date, barcode, up to 4 phrases, and up to 2 colors.</p>
           </section>
-          <label class="booth-delivery">
+          <label class="booth-option-check">
             <input type="checkbox" id="outsideDeliveryArea">
             <span>My event is outside 30 minutes of Spring, TX 77373 (+<span id="boothDeliveryOptionFee"></span> delivery fee)</span>
+          </label>
+          <label class="booth-option-check">
+            <input type="checkbox" id="customCoverHeader" autocomplete="off">
+            <span>Add a fully custom cover header (+<span id="customCoverHeaderPrice"></span>)</span>
           </label>
           <details class="booth-summary" id="boothOrderSummary">
             <summary>Order Summary <span class="booth-summary-total" id="boothSummaryTotal" aria-live="polite"></span></summary>
@@ -845,6 +849,7 @@ const PRICING = {
     mid: { name: 'Mid Magazine Booth', price: 500, dimensions: '7.5 × 5.8 × 5.8 ft', availabilityKey: 'midBoothAvailable', payloadType: 'mid' },
     fullSize: { name: 'Full Size Magazine Booth', price: 600, dimensions: '7.5 × 6.8 × 6.8 ft', availabilityKey: 'fullSizeBoothAvailable', payloadType: 'full_size' },
     outsideDeliveryFee: 75,
+    customCoverHeader: { name: 'Fully Custom Cover Header', price: 50 },
     depositPercent: 0.50
   }
 };
@@ -1015,6 +1020,7 @@ const state = {
   bookingType: null, // 'venue' | 'booth'
   boothType: null, // 'mini' | 'mid' | 'fullSize'
   outsideDeliveryArea: false,
+  customCoverHeader: false,
   currentYear: MIN_YEAR,
   currentMonth: MIN_MONTH,
   monthCache: {},
@@ -1425,6 +1431,9 @@ function renderAddons(){
 
 // ---------- pricing calc ----------
 function getSelectedAddons(){
+  if (state.bookingType === 'booth' && state.customCoverHeader){
+    return [{ ...PRICING.booth.customCoverHeader, qty: 1, detail: '', customQuote: false }];
+  }
   const result = [];
   if (state.bookingType !== 'venue') return result;
   PRICING.addons.forEach(addon => {
@@ -1542,7 +1551,8 @@ function updateSummary(){
     document.getElementById('boothSummaryTotal').textContent = selected ? subtotal : '';
     document.getElementById('boothSummaryBody').innerHTML = selected
       ? `<div class="sum-row"><span>${selected.name}</span><span>${fmtMoney(selected.price)}</span></div>
-         ${delivery ? `<div class="sum-row"><span>Outside-area delivery</span><span>${fmtMoney(delivery)}</span></div>` : ''}`
+         ${delivery ? `<div class="sum-row"><span>Outside-area delivery</span><span>${fmtMoney(delivery)}</span></div>` : ''}
+         ${getSelectedAddons().map(addon => `<div class="sum-row"><span>${addon.name}</span><span>${fmtMoney(addon.price)}</span></div>`).join('')}`
       : '<div class="sum-empty">Choose a booth to see your estimated subtotal.</div>';
   }
 }
@@ -1581,13 +1591,12 @@ function resetToLanding(){
   document.getElementById('securityHours').value = ''; document.getElementById('securityOfficers').value = '1';
   state.bookingType = null;
   state.boothType = null;
-  state.outsideDeliveryArea = false;
+  resetBoothOptions();
   state.selectedDateStr = null;
   state.selectedDayData = null;
   state.package = null;
   document.getElementById('selectedDateInfo').style.display = 'none';
   document.getElementById('next1').disabled = true;
-  document.getElementById('outsideDeliveryArea').checked = false;
   document.getElementById('nextBoothSelect').disabled = true;
   document.getElementById('formLayout').style.display = 'none';
   renderCalendar();
@@ -1596,12 +1605,20 @@ function resetToLanding(){
 }
 
 // ---------- Magazine Booth type selection ----------
+const boothOptionIds = ['outsideDeliveryArea', 'customCoverHeader'];
+function resetBoothOptions(){
+  boothOptionIds.forEach(id => {
+    state[id] = false;
+    document.getElementById(id).checked = false;
+  });
+}
 function renderBoothOptions(){
   const container = document.getElementById('boothTypeContainer');
   container.innerHTML = '';
   const outsideFee = fmtMoney(PRICING.booth.outsideDeliveryFee);
   document.getElementById('boothDeliveryFee').textContent = outsideFee;
   document.getElementById('boothDeliveryOptionFee').textContent = outsideFee;
+  document.getElementById('customCoverHeaderPrice').textContent = fmtMoney(PRICING.booth.customCoverHeader.price);
   document.getElementById('boothOrderSummary').open = false;
   ['mini', 'mid', 'fullSize'].forEach(key => {
     const booth = PRICING.booth[key];
@@ -1634,9 +1651,11 @@ function renderBoothOptions(){
   });
 }
 
-document.getElementById('outsideDeliveryArea').addEventListener('change', (e) => {
-  state.outsideDeliveryArea = e.target.checked;
-  updateSummary();
+boothOptionIds.forEach(id => {
+  document.getElementById(id).addEventListener('change', event => {
+    state[id] = event.target.checked;
+    updateSummary();
+  });
 });
 
 document.getElementById('nextBoothSelect').addEventListener('click', () => goToStep(1));
@@ -1647,8 +1666,7 @@ document.querySelectorAll('.type-card').forEach(card => {
   card.addEventListener('click', () => {
     state.bookingType = card.dataset.type;
     state.boothType = null;
-    state.outsideDeliveryArea = false;
-    document.getElementById('outsideDeliveryArea').checked = false;
+    resetBoothOptions();
     document.getElementById('nextBoothSelect').disabled = true;
     state.package = null;
     document.body.classList.remove('landing');
@@ -1913,7 +1931,7 @@ function renderReview(){
       <div class="rev-row"><span>Guest Count</span><span>${state.form.guestCount}</span></div>
       <div class="rev-row"><span>Event Type</span><span>${state.form.eventType === 'Other' ? state.form.eventTypeOther : state.form.eventType}</span></div>
     </div>
-    ${isBooth ? '' : `<div class="rev-section">
+    ${isBooth && priced.length === 0 ? '' : `<div class="rev-section">
       <div class="rev-title">Add-Ons</div>
       ${priced.length ? priced.map(a=>`<div class="rev-row"><span>${a.name}${a.detail ? ` — ${a.detail}` : a.qty>1?` x${a.qty}`:''}</span><span>${fmtMoney(a.price)}</span></div>`).join('') : '<div class="rev-row"><span>None selected</span><span></span></div>'}
       ${customItems.length ? `<div class="rev-title" style="margin-top:14px;font-size:13px;color:var(--gold);">Custom Quote Items</div>` + customItems.map(a=>`<div class="rev-row"><span>${a.name}</span><span>Team will follow up</span></div>`).join('') : ''}
@@ -2048,7 +2066,13 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
     event_type: state.form.eventType,
     event_type_other: state.form.eventType === 'Other' ? state.form.eventTypeOther : '',
     guests: state.form.guestCount,
-    notes: [state.form.additionalInfo, state.boothType === 'mid' || selectedAddons.includes('Mid Magazine Booth') ? 'Mid Magazine Booth requested. Confirm availability manually before invoicing.' : '', state.bookingType === 'venue' ? 'Package: ' + state.package.name + ' (' + state.package.hours + ' hours); base price: ' + fmtMoney(state.package.price) + '. Package details: ' + (PACKAGE_INCLUDES[state.package.name] || []).join('; ') : '', paidSecurityRequired() ? 'MANDATORY SECURITY ADD-ON: $50 per officer per hour of actual event coverage. The calculated charge is included in the subtotal. Rare exceptions require prior written owner approval.' : ''].filter(Boolean).join('\n'),
+    notes: [
+      state.form.additionalInfo,
+      selectedAddons.includes(PRICING.booth.customCoverHeader.name) ? `${PRICING.booth.customCoverHeader.name} selected (+${fmtMoney(PRICING.booth.customCoverHeader.price)}).` : '',
+      state.boothType === 'mid' || selectedAddons.includes('Mid Magazine Booth') ? 'Mid Magazine Booth requested. Confirm availability manually before invoicing.' : '',
+      state.bookingType === 'venue' ? 'Package: ' + state.package.name + ' (' + state.package.hours + ' hours); base price: ' + fmtMoney(state.package.price) + '. Package details: ' + (PACKAGE_INCLUDES[state.package.name] || []).join('; ') : '',
+      paidSecurityRequired() ? 'MANDATORY SECURITY ADD-ON: $50 per officer per hour of actual event coverage. The calculated charge is included in the subtotal. Rare exceptions require prior written owner approval.' : '',
+    ].filter(Boolean).join('\n'),
     pricing_version: '2026-11-09',
     package_hours: state.package.hours,
     addons_detail: addons,
