@@ -190,6 +190,11 @@
     transition:border-color .2s;
   }
   .cal-nav button:hover:not(:disabled){border-color:var(--gold);}
+  .cal-nav button{width:auto;padding:0 8px;font-size:12px;font-weight:600;}
+  .cal-nav .month-label{text-align:center;}
+  .cal-loading{gap:8px;flex-direction:column;font-size:13px;color:var(--muted);}
+  .cal-day.partial::after{content:'';position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--gold);}
+  .cal-day.partial.selected::after{background:var(--white);}
   .cal-nav button:disabled{opacity:.3;cursor:not-allowed;}
   .cal-nav .month-label{font-family:'Playfair Display',serif;font-size:20px;}
   .cal-grid{
@@ -568,11 +573,11 @@
           <button type="button" class="change-type-link" id="changeBookingType">&#8592; Change Booking Type</button>
           <button type="button" class="change-type-link" id="backToBoothSelect" style="display:none;">&#8592; Back to Booth Selection</button>
           <h2>Select Your Date</h2>
-          <div class="step-sub">Choose an available date for your event.</div>
+          <div class="step-sub">Use Next month to see dates beyond the month shown. A dot marks a venue date with some times already booked.</div>
           <div class="cal-nav">
-            <button id="prevMonth" type="button">&#8249;</button>
-            <div class="month-label" id="monthLabel"></div>
-            <button id="nextMonth" type="button">&#8250;</button>
+            <button id="prevMonth" type="button" aria-label="Previous month">&#8249; Prev</button>
+            <div class="month-label" id="monthLabel" aria-live="polite"></div>
+            <button id="nextMonth" type="button">Next month &#8250;</button>
           </div>
           <div class="cal-grid" id="calGrid"></div>
           <div class="selected-date-info" id="selectedDateInfo" style="display:none;"></div>
@@ -1149,7 +1154,8 @@ async function renderCalendar(){
 
   const loading = document.createElement('div');
   loading.className = 'cal-loading';
-  loading.innerHTML = '<div class="pulse"></div>';
+  loading.setAttribute('role','status');
+  loading.innerHTML = '<div class="pulse"></div><span>Checking calendar availability…</span>';
   grid.style.position = 'relative';
   grid.appendChild(loading);
 
@@ -1197,6 +1203,7 @@ async function renderCalendar(){
       el.title = 'Unavailable — contact us for more details.';
     } else {
       el.classList.add('available');
+      if (state.bookingType === 'venue' && info.venueBusy?.length) el.classList.add('partial');
       el.addEventListener('click', () => selectDate(state.currentYear, state.currentMonth, d, info || {venueAvailable:true, boothAvailable:true}));
     }
 
@@ -1223,7 +1230,9 @@ function selectDate(y, m, d, info){
   box.style.display = 'block';
   const dateMessage = state.boothType === 'mid'
     ? 'This is your preferred date. Our team will confirm Mid booth availability after you inquire.'
-    : "This date is open. We'll confirm your exact time is available in the final step.";
+    : state.bookingType === 'venue' && info.venueBusy?.length
+      ? 'Some times on this date are already booked. Choose from the remaining start times after selecting a package.'
+      : "This date has availability. We'll confirm your exact time in the final step.";
   const timeNote = `<div class="note" style="margin-top:10px;">${dateMessage}</div>`;
   box.innerHTML = (state.bookingType === 'booth'
     ? `<div class="d1">${fmtLongDate(y,m,d)}</div>`
