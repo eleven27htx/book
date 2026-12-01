@@ -192,6 +192,12 @@
   .cal-nav button:hover:not(:disabled){border-color:var(--gold);}
   .cal-nav button{width:auto;padding:0 8px;font-size:12px;font-weight:600;}
   .cal-nav .month-label{text-align:center;}
+  .cal-jump{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-bottom:16px;}
+  .cal-jump label{display:grid;gap:4px;font-size:12px;}
+  .cal-jump select,.cal-jump input,.cal-jump button{min-height:44px;padding:6px 8px;font:inherit;color:var(--text);border:1px solid var(--border);border-radius:6px;background:var(--panel);}
+  .cal-jump input{width:6em;}
+  .cal-jump button{cursor:pointer;}
+  .cal-status{margin:10px 0;font-size:13px;color:var(--muted);}
   .cal-loading{gap:8px;flex-direction:column;font-size:13px;color:var(--muted);}
   .cal-day.partial::after{content:'';position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--gold);}
   .cal-day.partial.selected::after{background:var(--white);}
@@ -220,7 +226,7 @@
     position:relative;
   }
   .cal-day.empty{visibility:hidden;cursor:default;}
-  .cal-day.past,.cal-day.unavailable{
+  .cal-day.unavailable{
     color:#aaaaaa;
     text-decoration:line-through;
     cursor:not-allowed;
@@ -573,12 +579,18 @@
           <button type="button" class="change-type-link" id="changeBookingType">&#8592; Change Booking Type</button>
           <button type="button" class="change-type-link" id="backToBoothSelect" style="display:none;">&#8592; Back to Booth Selection</button>
           <h2>Select Your Date</h2>
-          <div class="step-sub">Use Next month to see dates beyond the month shown. A dot marks a venue date with some times already booked.</div>
+          <div class="step-sub">Choose a month and year to see available dates. A dot marks a venue date with some times already booked.</div>
           <div class="cal-nav">
             <button id="prevMonth" type="button" aria-label="Previous month">&#8249; Prev</button>
             <div class="month-label" id="monthLabel" aria-live="polite"></div>
             <button id="nextMonth" type="button">Next month &#8250;</button>
           </div>
+          <form id="calendarJump" class="cal-jump">
+            <label>Month <select id="jumpMonth" required></select></label>
+            <label>Year <input id="jumpYear" type="number" inputmode="numeric" max="9999" required></label>
+            <button type="submit">Show month</button>
+          </form>
+          <div id="calendarStatus" class="cal-status" role="status" hidden></div>
           <div class="cal-grid" id="calGrid"></div>
           <div class="selected-date-info" id="selectedDateInfo" style="display:none;"></div>
           <div class="btn-row">
@@ -1121,7 +1133,7 @@ async function fetchMonth(year, month){
   if (state.monthCache[key]) return state.monthCache[key];
   const res = await fetch(`${API_URL}?action=month&year=${year}&month=${month}`);
   const data = await res.json();
-  if (!data.success || !data.availability) throw new Error(data.error || 'Availability unavailable');
+  if (!data.success || !data.availability || !Object.keys(data.availability).length) throw new Error(data.error || 'Availability unavailable');
   Object.keys(data.availability).forEach(date => {
     if (date === PAINT_PARTY_DATE) data.availability[date].venueAvailable = false;
     if (RENTAL_CLOSED_DATES.has(date)) {
@@ -1131,6 +1143,27 @@ async function fetchMonth(year, month){
   state.monthCache[key] = data.availability;
   return state.monthCache[key];
 }
+
+const calendarJump = document.getElementById('calendarJump');
+const jumpMonth = document.getElementById('jumpMonth');
+const jumpYear = document.getElementById('jumpYear');
+const calendarStatus = document.getElementById('calendarStatus');
+MONTH_NAMES.forEach((name,index) => jumpMonth.add(new Option(name, index + 1)));
+calendarJump.addEventListener('input', () => jumpMonth.setCustomValidity(''));
+calendarJump.addEventListener('submit', event => {
+  event.preventDefault();
+  const year = Number(jumpYear.value);
+  const month = Number(jumpMonth.value);
+  const today = getBookingDate();
+  if (dateKey(year,month,1) < dateKey(today.year,today.month,1)){
+    jumpMonth.setCustomValidity('Choose the current month or a future month.');
+    jumpMonth.reportValidity();
+    return;
+  }
+  state.currentYear = year;
+  state.currentMonth = month;
+  renderCalendar();
+});
 
 let calendarRenderToken = 0;
 async function renderCalendar(){
@@ -1144,7 +1177,13 @@ async function renderCalendar(){
   const grid = document.getElementById('calGrid');
   document.getElementById('monthLabel').textContent = `${MONTH_NAMES[state.currentMonth-1]} ${state.currentYear}`;
   document.getElementById('prevMonth').disabled = dateKey(state.currentYear, state.currentMonth, 1) === firstMonth;
+  document.getElementById('nextMonth').disabled = state.currentYear === Number(jumpYear.max) && state.currentMonth === 12;
 
+  jumpYear.min = today.year;
+  jumpYear.value = state.currentYear;
+  jumpMonth.value = state.currentMonth;
+  jumpMonth.setCustomValidity('');
+  calendarStatus.hidden = true;
   grid.innerHTML = '';
   ['S','M','T','W','T','F','S'].forEach(d => {
     const el = document.createElement('div');
@@ -1169,6 +1208,10 @@ async function renderCalendar(){
   }
   if (myToken !== calendarRenderToken) return; // superseded by a newer render call; abandon
   loading.remove();
+  if (availabilityFailed){
+    calendarStatus.textContent = 'Availability could not be loaded for this month. Select Show month to retry.';
+    calendarStatus.hidden = false;
+  }
 
   const firstDow = new Date(state.currentYear, state.currentMonth-1, 1).getDay();
   const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
@@ -1183,20 +1226,22 @@ async function renderCalendar(){
 
   for (let d=1; d<=daysInMonth; d++){
     const el = document.createElement('div');
+    const key = dateKey(state.currentYear, state.currentMonth, d);
+    if (key < todayKey){
+      el.className = 'cal-day empty';
+      grid.appendChild(el);
+      continue;
+    }
     el.className = 'cal-day';
     el.textContent = d;
-    const key = dateKey(state.currentYear, state.currentMonth, d);
     const info = availability[key];
-    const isPast = key < todayKey;
 
     const boothAvailabilityKey = PRICING.booth[state.boothType]?.availabilityKey || 'boothAvailable';
     const isBlocked = state.bookingType === 'booth'
       ? isRentalClosed(key) || info?.[boothAvailabilityKey] === false
       : !!(info && info.venueAvailable === false);
 
-    if (isPast){
-      el.classList.add('past');
-    } else if (availabilityFailed || !info){
+    if (availabilityFailed || !info){
       el.classList.add('unavailable');el.title='Availability could not be verified. Please try again.';
     } else if (isBlocked){
       el.classList.add('unavailable');
