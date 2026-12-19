@@ -713,7 +713,7 @@
             <div class="field" data-field="startTime">
               <label id="startTimeLabel" for="startTime">Preferred Venue Access Time *</label>
               <select id="startTime" aria-describedby="venueAccessHelp"></select>
-              <div class="note" id="venueAccessHelp" style="margin-top:6px;">Choose your preferred venue access time. Rental time includes setup, your event and cleanup; space-only rentals are self-setup unless optional setup is requested.</div>
+              <div class="note" id="venueAccessHelp" style="margin-top:6px;">Choose your preferred venue access time. Rental time includes setup, your event and cleanup; space-only rentals are self-setup unless optional setup is requested. Last call is 30 minutes before venue access ends. For rentals ending at 1:00 AM, events must end by 12:30 AM, with cleanup and departure from the building and parking lot completed by 1:00 AM.</div>
               <div class="note" id="startEndPreview" style="margin-top:6px;display:none;"></div>
               <div class="avail-msg warn" id="noStartTimesMsg" style="display:none;">Please contact us directly to arrange this booking</div>
               <div class="err">Please select a start time.</div>
@@ -1889,6 +1889,7 @@ function populateStartTimes(){
   document.getElementById('venueAccessHelp').textContent = state.package?.name === 'The Elevated' && state.package.hours === 7
     ? 'Seven total access hours: six standard rental hours (including setup, event and breakdown) plus one complimentary hour reserved for décor setup. Sunday 4–11 PM access is subject to availability and management approval; 4–5 PM is reserved for décor setup.'
     : ['The Space','Hourly Rental'].includes(state.package?.name) ? 'Choose your preferred venue access time. Space-only rentals are self-setup, including tables, chairs and venue-provided linens. Optional setup is $150 and does not extend rental time. Your reserved hours include your setup, event and cleanup.' : 'Choose the time you need to enter for setup and decorating. Your rental time includes setup, your event, and cleanup.';
+  if (state.bookingType === 'venue') document.getElementById('venueAccessHelp').textContent += " Last call is 30 minutes before venue access ends. For rentals ending at 1:00 AM, events must end by 12:30 AM, with cleanup and departure from the building and parking lot completed by 1:00 AM.";
   const sel = document.getElementById('startTime');
   const previewEl = document.getElementById('startEndPreview');
   const noSlotsEl = document.getElementById('noStartTimesMsg');
