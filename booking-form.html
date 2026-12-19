@@ -604,7 +604,7 @@
           <h2>Select Your Package</h2>
           <div class="step-sub" id="pkgSub"></div>
           <div id="pkgContainer"></div>
-          <div class="note" id="pkgAddlHourNote">Upgrade a 6-hour Space or Elevated event to 12 total hours for $600. Individual additional hours remain $150/hour. Subject to availability and approval.</div>
+          <div class="note" id="pkgAddlHourNote">Upgrade a 6-hour Space or 7-hour Elevated event to 12 total hours for $600. Individual additional hours remain $150/hour. Subject to availability and approval.</div>
           <div class="btn-row">
             <button class="btn btn-ghost" id="back2" type="button">Back</button>
             <button class="btn btn-primary" id="next2" disabled>Next</button>
@@ -807,27 +807,30 @@ const PRICING = {
     friday: [
       { name: 'The Space',     hours: 6,  price: 1050 },
       { name: 'The Space',     hours: 12, price: 1650 },
-      { name: 'The Elevated',    hours: 6,  price: 3000 },
+      { name: 'The Elevated',    hours: 7,  price: 3000 },
       { name: 'The Elevated',    hours: 12, price: 3600 },
       { name: 'The Signature', hours: 12, price: 4727 }
     ],
     saturday: [
       { name: 'The Space',     hours: 6,  price: 1250 },
       { name: 'The Space',     hours: 12, price: 1850 },
-      { name: 'The Elevated',    hours: 6,  price: 3300 },
+      { name: 'The Elevated',    hours: 7,  price: 3300 },
       { name: 'The Elevated',    hours: 12, price: 3900 },
       { name: 'The Signature', hours: 12, price: 5027 }
     ],
     sunday: [
-      { name: 'The Space',     hours: 6,  price: 1050 },
-      { name: 'The Space',     hours: 12, price: 1650 },
-      { name: 'The Elevated',    hours: 6,  price: 3000 },
+      { name: 'The Space',     hours: 6,  price: 950 },
+      { name: 'The Space',     hours: 12, price: 1550 },
+      { name: 'The Elevated',    hours: 7,  price: 3000 },
       { name: 'The Elevated',    hours: 12, price: 3600 },
       { name: 'The Signature', hours: 12, price: 4727 }
     ]
   },
   addons: [
     { name: 'Wine Cart', price: 50, perUnit: false },
+    { name: 'Video & Audio Guest Book (Old-School Telephone)', price: 150, perUnit: false },
+    { name: 'Digital Photo Booth', price: 200, perUnit: false },
+    { name: 'Merch Store Setup', price: 200, perUnit: false },
     { name: 'Custom Floor Plan & Table Setup', price: 100, perUnit: false, includedIn: ['The Elevated', 'The Signature'] },
     { name: 'Post Event Cleaning',      price: 200,  perUnit: false, includedIn: ['The Elevated', 'The Signature'] },
     { name: 'Mini Magazine Booth',      price: 200,  perUnit: false, boothType: 'mini', includedIn: ['The Elevated'] },
@@ -875,6 +878,9 @@ const PRICING = {
 const BOOTH_COVER_DETAILS = "Your custom cover includes the Vogue-style header, event date, barcode, up to 4 phrases, and up to 2 colors. A fully custom header is available for an additional $50.";
 const ADDON_DESCRIPTIONS = {
   'Wine Cart': 'Compact decorative wine and beverage cart available for use during your event. Beverages, glassware, and styling are not included.',
+  'Video & Audio Guest Book (Old-School Telephone)': 'Guests can record video and voice messages. Includes a 30-second to 2-minute video recap. $150 per event.',
+  'Digital Photo Booth': '$200 per event, up to 4 hours.',
+  'Merch Store Setup': '$200 per event; includes two white shelves and a clothing rack with hangers.',
   'Post Event Cleaning': 'Ordinary post-event cleaning. Customers and vendors must still remove food, decor, rentals, belongings, and equipment within the reserved time.',
   ...Object.fromEntries(['mini', 'mid', 'fullSize'].map(key => {
     const { name, dimensions } = PRICING.booth[key];
@@ -889,9 +895,9 @@ const ADDON_DESCRIPTIONS = {
   'Low-Lying Fog Machines (2)': 'Venue-arranged indoor effect. Price covers both machines.',
   'Champagne Wall': 'Holds 56 glasses. Glasses are not included.',
   'Proposal Setup': 'Includes a heart and flowers.',
-  'Black Linen': 'Black linen tablecloths, priced per linen.',
-  'White Linen': 'White linen tablecloths, priced per linen.',
-  'Full-Day Upgrade': 'Add 6 hours to a 6-hour venue event for 12 total hours. The upgrade is $600 for The Space or The Elevated, subject to availability and approval. Replaces individually selected extra hours.',
+  'Black Linen': 'Black tablecloths. Space bookings include up to 14 black and/or white linens combined; additional linens are $10 each.',
+  'White Linen': 'White tablecloths. Space bookings include up to 14 black and/or white linens combined; additional linens are $10 each.',
+  'Full-Day Upgrade': 'Upgrade a 6-hour Space or 7-hour Elevated package to 12 total hours for $600, subject to availability and approval. Replaces individually selected extra hours.',
   'Additional Hour': 'Extend your rental at $150 per hour, subject to availability and approval.',
   'Bartender': 'Professional bartending service for your event.',
   'Security': 'Venue-contracted security is a mandatory add-on for every Space booking and is priced separately at $50 per officer per hour. Rare exceptions require prior written owner approval. Security remains included with The Elevated and The Signature. Staffing and coverage are confirmed by Eleven 27.',
@@ -907,6 +913,7 @@ const PACKAGE_HIGHLIGHTS = {
   "The Space": [
     "Complimentary Uplighting",
     "100 clear acrylic chairs and tables",
+    "Black and/or white linens for 10 guest tables, 2 buffet tables and 2 cake/gift tables",
     "Kitchenette, TVs, Wi-Fi, speaker and microphone",
     "Mobile bar station included",
     "Parking and ADA-accessible restrooms",
@@ -956,7 +963,8 @@ const PACKAGE_INCLUDES = {
     "Wi-Fi, Bluetooth speaker and microphone",
     "On-site parking and ADA-accessible restrooms",
     "Outside vendors welcome under venue guidelines",
-    "Decor, linens, a Magazine Booth, and ordinary post-event cleaning are not included",
+    "Black and/or white linens included for 10 guest tables, 2 buffet tables and 2 cake/gift tables (14 total; any mix of black and white)",
+    "Decor, a Magazine Booth, and ordinary post-event cleaning are not included",
     "All setup, breakdown, cleaning, and checkout must fit within reserved hours"
   ],
   "The Elevated": [
@@ -1357,9 +1365,9 @@ function renderPackages(){
       card.className = 'pkg-card' + (isSelected ? ' selected' : '');
       const includes = PACKAGE_INCLUDES[pkg.name] || [];
       card.innerHTML = `
-        ${pkg.name === 'The Elevated' && pkg.hours === 6 ? '<div class="pkg-badge">Most Popular</div>' : ''}
+        ${pkg.name === 'The Elevated' && pkg.hours === 7 ? '<div class="pkg-badge">Most Popular</div>' : ''}
         <div class="pkg-name">${pkg.name}</div>
-        <div class="pkg-hours">${pkg.hours} hours</div>
+        <div class="pkg-hours">${pkg.hours} hours${pkg.name === 'The Elevated' && pkg.hours === 7 ? ' (6 standard rental hours + 1 décor setup hour)' : ''}</div>
         <div class="pkg-price">${pkg.startingAt ? 'Starting at ' : ''}${fmtMoney(pkg.price)}${pkg.customQuote ? '<br><small>Custom quote required. Our team will contact you.</small>' : ''}</div>
         <ul class="pkg-includes">${(PACKAGE_HIGHLIGHTS[pkg.name] || []).map(i=>`<li>${i}</li>`).join('')}</ul>
         <details class="package-details"><summary>See everything included</summary><ul class="pkg-includes">${includes.map(i=>`<li>${i}</li>`).join('')}</ul></details><button type="button" class="btn btn-ghost select-package" style="margin-top:16px;width:100%;">${isSelected ? 'Selected' : 'Select package'}</button>
@@ -1380,6 +1388,7 @@ function syncHourlySelection(){
 
 function selectPackage(pkg){
   state.package = pkg;
+  if (!canUpgradeFullDay()) state.addons['Full-Day Upgrade'].selected = false;
   state.addons.Security.selected = paidSecurityRequired();
   document.getElementById('next2').disabled = false;
   renderPackages();
@@ -1389,6 +1398,25 @@ function selectPackage(pkg){
 // ---------- addons ----------
 function currentPackageName(){
   return state.package ? state.package.name : null;
+}
+
+function canUpgradeFullDay(){
+  return state.bookingType === 'venue' && !!state.package &&
+    ((state.package.name === 'The Space' && state.package.hours === 6) ||
+     (state.package.name === 'The Elevated' && state.package.hours === 7));
+}
+function isSpaceLinen(addon){
+  return state.bookingType === 'venue' && ['The Space','Hourly Rental'].includes(currentPackageName()) &&
+    ['Black Linen','White Linen'].includes(addon.name);
+}
+function selectedLinenQty(name){
+  const item=state.addons[name]; return item.selected ? item.qty : 0;
+}
+function spaceLinenCost(name){
+  const black=selectedLinenQty('Black Linen'), white=selectedLinenQty('White Linen');
+  const qty=name==='Black Linen'?black:white;
+  const remaining=name==='Black Linen'?14:Math.max(0,14-black);
+  return Math.max(0,qty-remaining)*10;
 }
 
 function paidSecurityRequired(){
@@ -1425,7 +1453,7 @@ function renderAddons(){
   if (paidSecurityRequired()) state.addons.Security.selected = true;
 
   PRICING.addons.forEach(addon => {
-    if (addon.name === 'Full-Day Upgrade' && (!state.package || state.package.hours !== 6)) { state.addons[addon.name].selected = false; return; }
+    if (addon.name === 'Full-Day Upgrade' && !canUpgradeFullDay()) { state.addons[addon.name].selected = false; return; }
     const s = state.addons[addon.name];
     const included = addonIsIncluded(addon);
     const required = addon.security && paidSecurityRequired();
@@ -1439,6 +1467,10 @@ function renderAddons(){
 
     let priceLabel = included ? 'Included' : addon.security ? 'Required — $50/officer/hour' : addon.customQuote ? 'Custom Quote' : (addon.perUnit ? `${fmtMoney(addonPrice(addon))}/ea` : fmtMoney(addonPrice(addon)));
     let bodyExtra = '';
+    if (isSpaceLinen(addon)) {
+      priceLabel = 'Included up to 14 total';
+      bodyExtra = '<div class="addon-included-tag">Choose your preferred mix of black and white. Selected: ' + (selectedLinenQty('Black Linen') + selectedLinenQty('White Linen')) + ' of 14 included; extra linens $10 each.</div>';
+    }
     if (included){
       bodyExtra = '<div class="addon-included-tag">&#10003; ' + (addon.includedIn && addon.includedIn.includes(pkgName) ? 'Included in your package' : 'Included with Full Service Event Planning') + '</div>';
     } else if (addon.customQuote){
@@ -1458,7 +1490,7 @@ function renderAddons(){
         <button type="button" data-act="minus" data-name="${addon.name}">&minus;</button>
         <span>${s.qty}</span>
         <button type="button" data-act="plus" data-name="${addon.name}">+</button>
-        <span style="color:var(--muted);font-size:12px;">x ${fmtMoney(addonPrice(addon))}</span>
+        <span style="color:var(--muted);font-size:12px;">${isSpaceLinen(addon) ? ' · ' + fmtMoney(spaceLinenCost(addon.name)) + ' extra' : 'x ' + fmtMoney(addonPrice(addon))}</span>
       </div>`;
     }
 
@@ -1516,12 +1548,12 @@ function getSelectedAddons(){
     const s = state.addons[addon.name];
     const included = addonIsIncluded(addon);
     const required = addon.security && paidSecurityRequired();
-    if (included || (!s.selected && !required)) return;
+    if (included || (!s.selected && !required) || (addon.name === 'Full-Day Upgrade' && !canUpgradeFullDay())) return;
     result.push({
       name: addon.name,
       qty: addon.security ? state.securityOfficers : addon.perUnit ? s.qty : 1,
-      detail: addon.security ? 'Mandatory; $50 per officer per hour' : '',
-      price: addon.security ? securityCost() : addon.customQuote ? 0 : addonPrice(addon) * (addon.perUnit ? s.qty : 1),
+      detail: addon.security ? 'Mandatory; $50 per officer per hour' : isSpaceLinen(addon) ? `${s.qty} selected; ${s.qty - spaceLinenCost(addon.name)/10} included` : addon.name === 'Video & Audio Guest Book (Old-School Telephone)' ? 'Includes 30-second to 2-minute video recap' : addon.name === 'Digital Photo Booth' ? 'Up to 4 hours' : addon.name === 'Merch Store Setup' ? 'Two white shelves; clothing rack with hangers' : '',
+      price: addon.security ? securityCost() : addon.customQuote ? 0 : isSpaceLinen(addon) ? spaceLinenCost(addon.name) : addonPrice(addon) * (addon.perUnit ? s.qty : 1),
       customQuote: !!addon.customQuote
     });
   });
@@ -1529,8 +1561,8 @@ function getSelectedAddons(){
 }
 
 function reservedHours(){
-  const upgrade = state.bookingType === 'venue' && state.package && state.package.hours === 6 && state.addons['Full-Day Upgrade'].selected;
-  const extra = upgrade ? 6 : state.bookingType === 'venue' && state.addons['Additional Hour'].selected ? state.addons['Additional Hour'].qty : 0;
+  const upgrade = canUpgradeFullDay() && state.addons['Full-Day Upgrade'].selected;
+  const extra = upgrade ? 12-state.package.hours : state.bookingType === 'venue' && state.addons['Additional Hour'].selected ? state.addons['Additional Hour'].qty : 0;
   return (state.package ? state.package.hours : 0) + extra;
 }
 function securityCost(){
@@ -1821,15 +1853,16 @@ function venueClosingMinute(date) {
 function venueSplitDay(date) {
   return [0, 5, 6].includes(new Date(date + 'T12:00:00Z').getUTCDay());
 }
-function venueStartOptions(date, hours, fullDay, morningOnly) {
+function venueStartOptions(date, hours, fullDay, morningOnly, sundayElevatedSetup=false) {
   if (!Number.isFinite(hours) || hours < 4) return [];
   const closing = venueClosingMinute(date);
+  const allowSetup = sundayElevatedSetup && hours === 7 && new Date(date + 'T12:00:00Z').getUTCDay() === 0 && !fullDay && !morningOnly;
   const segments = venueSplitDay(date) && !fullDay
-    ? (morningOnly ? [[420, 960]] : [[420, 960], [1020, closing]])
+    ? (morningOnly ? [[420, 960]] : [[420, 960], [allowSetup ? 960 : 1020, closing]])
     : [[420, closing]];
   const starts = [];
   segments.forEach(function(segment) {
-    for (let minute = segment[0]; minute + hours * 60 <= segment[1]; minute += 30) { if (!venueSplitDay(date) || fullDay || minute < 960 || [1020,1080,1140].includes(minute)) starts.push(minute); }
+    for (let minute = segment[0]; minute + hours * 60 <= segment[1]; minute += 30) { if (!venueSplitDay(date) || fullDay || minute < 960 || [1020,1080,1140].includes(minute) || (allowSetup && minute===960)) starts.push(minute); }
   });
   return starts;
 }
@@ -1852,6 +1885,9 @@ function getStartTimeWindow(){
 function populateStartTimes(){
   document.getElementById('startTimeLabel').textContent = state.bookingType === 'booth' ? 'Preferred Start Time *' : 'Preferred Venue Access Time *';
   document.getElementById('venueAccessHelp').style.display = state.bookingType === 'booth' ? 'none' : 'block';
+  document.getElementById('venueAccessHelp').textContent = state.package?.name === 'The Elevated' && state.package.hours === 7
+    ? 'Seven total access hours: six standard rental hours (including setup, event and breakdown) plus one complimentary hour reserved for décor setup. Sunday 4–11 PM access is subject to availability and management approval; 4–5 PM is reserved for décor setup.'
+    : 'Choose the time you need to enter for setup and decorating. Your rental time includes setup, your event, and cleanup.';
   const sel = document.getElementById('startTime');
   const previewEl = document.getElementById('startEndPreview');
   const noSlotsEl = document.getElementById('noStartTimesMsg');
@@ -1880,7 +1916,7 @@ function populateStartTimes(){
     const hours = reservedHours();
     const morningOnly = state.pricingTier === 'friday' && state.package.type === 'hourly';
     const busy = state.selectedDayData && state.selectedDayData.venueBusy;
-    if (Array.isArray(busy)) venueStartOptions(state.selectedDateStr,hours,state.package.hours>=12 || hours>state.package.hours,morningOnly)
+    if (Array.isArray(busy)) venueStartOptions(state.selectedDateStr,hours,state.package.hours>=12 || hours>state.package.hours,morningOnly,state.package.name==='The Elevated' && state.package.hours===7)
       .filter(minute=>venueRangeFree(state.selectedDateStr,minute,minute+hours*60,busy)).forEach(minute=>candidates.push(minute));
   } else {
     for (let minute=win.earliest;minute<=win.latestStart;minute+=30) candidates.push(minute);
@@ -2027,7 +2063,7 @@ function renderReview(){
         ${!deposit.full ? `<div class="line"><span>${isBooth ? 'Balance Due Prior To Setup' : 'Balance Remaining'}</span><span>${fmtMoney(deposit.balance)}</span></div>` : ''}
       </div>
       <div class="hold-note">${state.boothType === 'mid' ? 'This inquiry does not hold your date. Our team will confirm availability before sending an invoice.' : 'Your date will be tentatively held for 24 hours pending booking deposit payment.'}</div>
-      ${isBooth ? '' : '<p class="note">Your Booking Deposit is non-refundable and applies toward your event total. A separate $250 Refundable Damage Deposit is due via PayPal no later than 48 hours before your event and refunded within 48 hours afterward, subject to the rental agreement. This damage deposit is separate from venue-arranged security officers.</p>'}
+      ${isBooth ? '' : '<p class="note">Your Booking Deposit is non-refundable and applies toward your event total. A separate $300 Refundable Damage Deposit is invoiced one week before your event and due via Zelle or invoice link no later than 48 hours before your event and refunded within 48 hours afterward, subject to the rental agreement. This damage deposit is separate from venue-arranged security officers.</p>'}
     </div>
   `;
   document.getElementById('reviewContainer').innerHTML = html;
@@ -2147,12 +2183,14 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
     guests: state.form.guestCount,
     notes: [
       state.form.additionalInfo,
+      state.bookingType === 'venue' && ['The Space','Hourly Rental'].includes(state.package.name) ? 'Space linens: 14 black and/or white included (10 guest, 2 buffet, 2 cake/gift). Selected black: '+(addonQty['Black Linen']||0)+', white: '+(addonQty['White Linen']||0)+'. Confirm any unspecified colors before event.' : '',
+      state.bookingType === 'venue' && state.package.name === 'The Elevated' && state.package.hours === 7 ? 'Seven-hour Elevated rental includes one dedicated décor setup hour. Sunday 4 PM access is subject to availability and management approval.' : '',
       selectedAddons.includes(PRICING.booth.customCoverHeader.name) ? `${PRICING.booth.customCoverHeader.name} selected (+${fmtMoney(PRICING.booth.customCoverHeader.price)}).` : '',
       state.boothType === 'mid' || selectedAddons.includes('Mid Magazine Booth') ? 'Mid Magazine Booth requested. Confirm availability manually before invoicing.' : '',
       state.bookingType === 'venue' ? 'Package: ' + state.package.name + ' (' + state.package.hours + ' hours); base price: ' + fmtMoney(state.package.price) + '. Package details: ' + (PACKAGE_INCLUDES[state.package.name] || []).join('; ') : '',
       paidSecurityRequired() ? 'MANDATORY SECURITY ADD-ON: $50 per officer per hour of actual event coverage. The calculated charge is included in the subtotal. Rare exceptions require prior written owner approval.' : '',
     ].filter(Boolean).join('\n'),
-    pricing_version: '2026-11-09',
+    pricing_version: '2026-12-18',
     package_hours: state.package.hours,
     addons_detail: addons,
     security_officers: state.bookingType === 'venue' && state.addons.Security.selected ? state.securityOfficers : 0,
