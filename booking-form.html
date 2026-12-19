@@ -283,6 +283,21 @@
   .pkg-hours{color:var(--muted);font-size:12px;margin-bottom:10px;}
   .pkg-price{font-size:24px;font-weight:700;color:var(--red);margin-bottom:12px;}
   .pkg-price small{font-size:12px;color:var(--muted);font-weight:400;}
+  .pkg-card.grouped-package{cursor:default;min-width:0;}
+  .pkg-rates{width:100%;border-collapse:collapse;margin:12px 0 14px;font-size:13px;text-align:left;}
+  .pkg-rates th{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);font-weight:600;padding:6px 2px;border-bottom:1px solid var(--border);}
+  .pkg-rates td{padding:9px 2px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .pkg-rates td:last-child,.pkg-rates th:last-child{text-align:right;}
+  .pkg-rates .rate-price{font-weight:700;color:var(--red);white-space:nowrap;}
+  .pkg-rates .rate-option{border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);padding:8px;font:inherit;font-size:12px;min-height:36px;cursor:pointer;}
+  .pkg-rates .rate-option[aria-pressed="true"]{background:var(--red);color:var(--white);border-color:var(--red);}
+  .pkg-rates .rate-option:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
+  .pkg-rate-note{margin:0 0 12px;font-size:12px;color:var(--muted);}
+  .access-schedule{width:100%;border-collapse:collapse;margin:8px 0;font-style:normal;font-size:12px;}
+  .access-schedule th,.access-schedule td{padding:6px 3px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;}
+  .access-schedule th{font-size:11px;color:var(--muted);font-weight:600;}
+  #venueAccessHelp{font-style:normal;}
+  #venueAccessHelp p{margin:7px 0;line-height:1.5;}
   .pkg-includes{list-style:none;padding:0;margin:0;font-size:12.5px;color:var(--muted);line-height:1.7;}
   .pkg-includes li::before{content:'— ';color:var(--gold);}
 
@@ -343,6 +358,10 @@
 
   /* Addons */
   .addon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+  .addon-groups{display:flex;flex-direction:column;gap:24px;}
+  .addon-group h3{font-size:17px;margin:0 0 10px;}
+  .addon-group .addon-grid{margin:0;}
+  .addon-group .addon-included-tag{line-height:1.4;}
   .addon-card{
     background:var(--panel);border:1px solid var(--border);border-radius:10px;
     padding:16px;cursor:pointer;transition:border-color .2s;
@@ -604,7 +623,7 @@
           <h2>Select Your Package</h2>
           <div class="step-sub" id="pkgSub"></div>
           <div id="pkgContainer"></div>
-          <div class="note" id="pkgAddlHourNote">12-hour upgrade: The Space +$600; The Elevated +$500. Additional hours $150/hour, subject to availability.</div>
+          <div class="note" id="pkgAddlHourNote">Additional hours: $150/hour, subject to availability.</div>
           <div class="btn-row">
             <button class="btn btn-ghost" id="back2" type="button">Back</button>
             <button class="btn btn-primary" id="next2" disabled>Next</button>
@@ -617,7 +636,7 @@
           <div class="step-sub">Customize your event. Required services are marked; other add-ons are optional.</div>
           <p class="note">Delivery and additional customization fees are subject to confirmation.</p>
           <p class="note" id="marqueeAllowance" hidden></p>
-          <div class="addon-grid" id="addonGrid"></div>
+          <div class="addon-groups" id="addonGrid"></div>
           <div id="securityFields" class="security-fields" style="display:none;">
             <h3>Security coverage</h3>
             <p class="note">Enter only event hours requiring security, excluding setup and breakdown. One officer is required for up to 80 guests; 81 or more requires two. Choose 1 or 2 officers below.</p>
@@ -713,7 +732,7 @@
             <div class="field" data-field="startTime">
               <label id="startTimeLabel" for="startTime">Preferred Venue Access Time *</label>
               <select id="startTime" aria-describedby="venueAccessHelp"></select>
-              <div class="note" id="venueAccessHelp" style="margin-top:6px;">Choose your preferred venue access time. Rental time includes setup, your event and cleanup; space-only rentals are self-setup unless optional setup is requested. Last call: 30 minutes before access ends. Fri–Sat: event ends by 12:30 AM, venue cleared by 1:00 AM. Sun–Thu: event ends by 10:30 PM, venue cleared by 11:00 PM.</div>
+              <div class="note" id="venueAccessHelp" style="margin-top:6px;"></div>
               <div class="note" id="startEndPreview" style="margin-top:6px;display:none;"></div>
               <div class="avail-msg warn" id="noStartTimesMsg" style="display:none;">Please contact us directly to arrange this booking</div>
               <div class="err">Please select a start time.</div>
@@ -878,17 +897,17 @@ const PRICING = {
 const BOOTH_COVER_DETAILS = "Custom cover.";
 const ADDON_DESCRIPTIONS = {
   'Wine Cart': 'Compact decorative wine and beverage cart available for use during your event. Beverages, glassware, and styling are not included.',
-  'Video & Audio Guest Book (Old-School Telephone)': 'Guests can record video and voice messages. Includes a 30-second to 2-minute video recap. $150 per event.',
-  'Digital Photo Booth': '$200 per event, up to 4 hours.',
-  'Merch Store Setup': '$200 per event; includes two white shelves and a clothing rack with hangers.',
+  'Video & Audio Guest Book (Old-School Telephone)': 'Includes a 30-second to 2-minute video recap.',
+  'Digital Photo Booth': 'Up to 4 hours.',
+  'Merch Store Setup': 'Includes two white shelves and a clothing rack with hangers.',
   'Post Event Cleaning': 'Ordinary post-event cleaning. Customers and vendors must still remove food, decor, rentals, belongings, and equipment within the reserved time.',
   ...Object.fromEntries(['mini', 'mid', 'fullSize'].map(key => {
     const { name, dimensions } = PRICING.booth[key];
     return [name, `Custom interactive magazine-cover experience. Dimensions (H × W × D): ${dimensions}. ${BOOTH_COVER_DETAILS} Not a photo booth; photography services not included.`];
   })),
   'Chafing Dish Package': 'Chafing dishes and warming setup for catered food.',
-  'Cocktail Tables': 'High-top cocktail tables (Add On/6 available). Included with The Signature; otherwise $12 per table including linen.',
-  'Venue Setup Service': 'Custom floor plan, arranging tables and chairs, and placing venue-provided linens. Optional; does not extend rental time. Included with The Elevated and The Signature.',
+  'Cocktail Tables': 'Up to 6 available; linen included.',
+  'Venue Setup Service': 'Custom floor plan, arranging tables and chairs, and placing venue-provided linens. Optional; does not extend rental time.',
   '4-ft. Marquee Letters': 'Light-up letters, priced per piece.',
   '4-ft. Marquee Numbers': 'Light-up numbers, priced per piece.',
   'Cold Spark Machines (2)': 'Venue-arranged outdoor effect. Price covers both machines.',
@@ -912,21 +931,16 @@ const ADDON_DESCRIPTIONS = {
 const PACKAGE_HIGHLIGHTS = {
   "The Space": [
     "Complimentary Uplighting",
-    "100 clear acrylic chairs and tables provided for self-setup",
-    "Black and/or white linens for up to 14 tables. Supplied for self-setup.",
+    "Tables, 100 clear acrylic chairs and black/white linens for up to 14 tables, supplied for self-setup",
     "Optional Venue Setup Service — $150 per event; no extra rental time",
-    "Kitchenette, TVs, Wi-Fi, speaker and microphone",
-    "Mobile bar station included",
+    "Kitchenette, TVs, Wi-Fi, speaker, microphone and mobile bar",
     "Parking and ADA-accessible restrooms",
     "Mandatory security add-on — priced separately at $50 per officer per hour",
     "Outside vendors welcome"
   ],
   "The Elevated": [
     "Complimentary Uplighting",
-    "Complimentary Framed Menu Sign",
-    "Complimentary Framed Gift Sign and Gift Card Box",
-    "Complimentary Table Numbers",
-    "Complimentary Tea Lights",
+    "Décor accessories: framed menu and gift signs, gift card box, table numbers and tea lights",
     "Custom floor plan and table setup",
     "Standard linens in your choice of color",
     "10 centerpieces and 10–12 ft balloon backdrop",
@@ -937,11 +951,7 @@ const PACKAGE_HIGHLIGHTS = {
   ],
   "The Signature": [
     "Complimentary Uplighting",
-    "Complimentary Framed Menu Sign",
-    "Complimentary Framed Gift Sign and Gift Card Box",
-    "Complimentary Table Numbers",
-    "Complimentary Tea Lights",
-    "12 hours included",
+    "Décor accessories: framed menu and gift signs, gift card box, table numbers and tea lights",
     "Specialty linens, five large and five standard centerpieces",
     "15–18 ft balloon backdrop",
     "Full-size Magazine Booth and two photo banners",
@@ -1028,25 +1038,28 @@ const PACKAGE_INCLUDES = {
 
 const PACKAGE_MORE_INCLUSIONS = {
   "The Space": [
-    "Furniture: 10 round 60-inch tables, 2 eight-foot and 8 six-foot rectangular tables",
-    "Kitchenette equipment: microwave, catering food warmer, prep table and refrigerator"
+    "Furniture: 10 round 60-inch tables (8–10 per table), 2 eight-foot and 8 six-foot rectangular tables",
+    "Kitchenette equipment: microwave, catering food warmer, prep table and refrigerator",
+    "4-ft collapsible mobile bar; bartender and beverages not included"
   ],
   "The Elevated": [
-    "100 clear acrylic chairs; 10 round and 10 rectangular tables",
-    "Kitchenette, TVs, Wi-Fi, speaker and microphone",
-    "Mobile bar station, parking and ADA-accessible restrooms",
+    "100 clear acrylic chairs; 10 round 60-inch tables (8–10 per table), 2 eight-foot and 8 six-foot rectangular tables",
+    "Kitchenette (microwave, warmer, prep table, refrigerator); TVs, Wi-Fi, speaker and microphone",
+    "4-ft mobile bar, parking and ADA-accessible restrooms",
     "Outside vendors welcome",
-    "Decorator service and delivery; linen care"
+    "Decorator service and delivery; linen care",
+    "Custom cover"
   ],
   "The Signature": [
-    "100 clear acrylic chairs; 10 round and 10 rectangular tables",
+    "100 clear acrylic chairs; 10 round 60-inch tables (8–10 per table), 2 eight-foot and 8 six-foot rectangular tables",
     "Custom floor plan and table setup",
-    "Kitchenette, TVs, Wi-Fi, speaker and microphone",
-    "Mobile bar station, parking and ADA-accessible restrooms",
+    "Kitchenette (microwave, warmer, prep table, refrigerator); TVs, Wi-Fi, speaker and microphone",
+    "4-ft mobile bar, parking and ADA-accessible restrooms",
     "Outside vendors welcome",
     "Up to 6 cocktail tables",
     "Charger plates, napkins and welcome sign",
-    "Decorator service and delivery; linen care"
+    "Decorator service and delivery; linen care",
+    "Custom cover"
   ]
 };
 
@@ -1342,6 +1355,7 @@ function renderPackages(){
 
   const showHourly = tier === 'weekday' || tier === 'friday';
   const showPackages = tier === 'friday' || tier === 'saturday' || tier === 'sunday';
+  document.getElementById('pkgAddlHourNote').textContent = 'Additional hours: $150/hour, subject to availability.';
 
   sub.textContent = tier === 'weekday'
     ? PRICING.weekday.note
@@ -1365,7 +1379,7 @@ function renderPackages(){
         </div>
         <div class="pkg-price">${fmtMoney(total)}</div>
       </div>
-      <details class="package-details"><summary>What's Included With The Space</summary><ul class="pkg-includes">${PACKAGE_INCLUDES["The Space"].map(i=>`<li>${i}</li>`).join('')}</ul></details>`;
+      <details class="package-details"><summary>What's included with The Space</summary><ul class="pkg-includes">${PACKAGE_HIGHLIGHTS["The Space"].concat(PACKAGE_MORE_INCLUSIONS["The Space"]).map(i=>`<li>${i}</li>`).join('')}</ul></details>`;
     box.addEventListener('click', (e) => {
       if (e.target.id === 'hourMinus' || e.target.id === 'hourPlus' || e.target.closest('details')) return;
       selectPackage({ type:'hourly', name:'Hourly Rental', hours: state.hourlyHours, price: Math.max(state.hourlyHours*PRICING.weekday.ratePerHour, PRICING.weekday.minTotal) });
@@ -1383,20 +1397,32 @@ function renderPackages(){
     const list = PRICING.packages[tier];
     const grid = document.createElement('div');
     grid.className = 'pkg-grid';
-    list.forEach(pkg => {
+    const names = [...new Set(list.map(pkg => pkg.name))];
+    names.forEach(name => {
+      const options = list.filter(pkg => pkg.name === name);
       const card = document.createElement('div');
-      const isSelected = state.package && state.package.type === 'package' && state.package.name === pkg.name && state.package.hours === pkg.hours;
-      card.className = 'pkg-card' + (isSelected ? ' selected' : '');
-      const includes = PACKAGE_MORE_INCLUSIONS[pkg.name] || [];
+      const selected = state.package && state.package.type === 'package' && state.package.name === name;
+      card.className = 'pkg-card grouped-package' + (selected ? ' selected' : '');
+      const includes = PACKAGE_MORE_INCLUSIONS[name] || [];
+      const upgrade = name === 'The Space' ? '12-hour upgrade: +$600' : name === 'The Elevated' ? '12-hour upgrade: +$500' : '';
       card.innerHTML = `
-        ${pkg.name === 'The Elevated' && pkg.hours === 7 ? '<div class="pkg-badge">Most Popular</div>' : ''}
-        <div class="pkg-name">${pkg.name}</div>
-        <div class="pkg-hours">${pkg.hours} hours access</div>
-        <div class="pkg-price">${pkg.startingAt ? 'Starting at ' : ''}${fmtMoney(pkg.price)}${pkg.customQuote ? '<br><small>Custom quote required. Our team will contact you.</small>' : ''}</div>
-        <ul class="pkg-includes">${(PACKAGE_HIGHLIGHTS[pkg.name] || []).map(i=>`<li>${i}</li>`).join('')}</ul>
-        <details class="package-details"><summary>More inclusions</summary><ul class="pkg-includes">${includes.map(i=>`<li>${i}</li>`).join('')}</ul></details><button type="button" class="btn btn-ghost select-package" style="margin-top:16px;width:100%;">${isSelected ? 'Selected' : 'Select package'}</button>
+        ${name === 'The Elevated' ? '<div class="pkg-badge">Most Popular</div>' : ''}
+        <div class="pkg-name">${name}</div>
+        <table class="pkg-rates" aria-label="${name} prices for selected date">
+          <thead><tr><th scope="col">Access</th><th scope="col">Price</th><th scope="col">Select</th></tr></thead>
+          <tbody>${options.map((pkg, idx) => {
+            const isSelected = selected && state.package.hours === pkg.hours;
+            return `<tr><td>${pkg.hours} hours</td><td class="rate-price">${pkg.startingAt ? 'From ' : ''}${fmtMoney(pkg.price)}</td><td><button type="button" class="rate-option" data-rate="${idx}" aria-label="${name}, ${pkg.hours} hours, ${fmtMoney(pkg.price)}" aria-pressed="${!!isSelected}">${isSelected ? 'Selected' : 'Select'}</button></td></tr>${pkg.customQuote ? '<tr><td colspan="3"><small>Custom quote required. Our team will contact you.</small></td></tr>' : ''}`;
+          }).join('')}</tbody>
+        </table>
+        ${upgrade ? `<p class="pkg-rate-note">${upgrade}</p>` : ''}
+        <ul class="pkg-includes">${(PACKAGE_HIGHLIGHTS[name] || []).map(i=>`<li>${i}</li>`).join('')}</ul>
+        ${includes.length ? `<details class="package-details"><summary>More inclusions</summary><ul class="pkg-includes">${includes.map(i=>`<li>${i}</li>`).join('')}</ul></details>` : ''}
       `;
-      card.addEventListener('click', (e) => { if (e.target.closest('details')) return; selectPackage({ type:'package', name:pkg.name, hours:pkg.hours, price:pkg.price, customQuote: !!pkg.customQuote, startingAt: !!pkg.startingAt }); });
+      card.querySelectorAll('[data-rate]').forEach(btn => btn.addEventListener('click', () => {
+        const pkg = options[Number(btn.dataset.rate)];
+        selectPackage({ type:'package', name:pkg.name, hours:pkg.hours, price:pkg.price, customQuote: !!pkg.customQuote, startingAt: !!pkg.startingAt });
+      }));
       grid.appendChild(card);
     });
     container.appendChild(grid);
@@ -1476,7 +1502,38 @@ function renderAddons(){
   marqueeAllowance.textContent = `Your package includes ${includedMarquee} marquee characters in any mix of letters and numbers. Select only additional characters below.`;
   if (paidSecurityRequired()) state.addons.Security.selected = true;
 
-  PRICING.addons.forEach(addon => {
+  const categories = [
+    { title: 'Booking options', names: ['Security', 'Black Linen', 'White Linen', 'Full-Day Upgrade', 'Additional Hour'] },
+    { title: 'Venue & Event Services', names: ['Venue Setup Service', 'Post Event Cleaning', 'Cocktail Tables', 'Wine Cart', 'Chafing Dish Package', 'Merch Store Setup', 'Full Service Event Planning', 'Day of/Vendor Coordination'] },
+    { title: 'Photo Experiences', names: ['Mini Magazine Booth', 'Mid Magazine Booth', 'Full Size Magazine Booth', 'Video & Audio Guest Book (Old-School Telephone)', 'Digital Photo Booth'] },
+    { title: 'Décor & Effects', names: ['4-ft. Marquee Letters', '4-ft. Marquee Numbers', 'Cold Spark Machines (2)', 'Low-Lying Fog Machines (2)', 'Champagne Wall', 'Red Carpet', 'Proposal Setup'] },
+    { title: 'Custom Quote', names: ['Bartender', 'Catering', 'DJ', 'Photography', 'Videography'] }
+  ];
+  const groupGrids = new Map();
+  categories.forEach(category => {
+    const section = document.createElement('section');
+    section.className = 'addon-group';
+    const heading = document.createElement('h3');
+    heading.textContent = category.title;
+    section.appendChild(heading);
+    const group = document.createElement('div');
+    group.className = 'addon-grid';
+    section.appendChild(group);
+    grid.appendChild(section);
+    groupGrids.set(category.title, group);
+  });
+  const groupFor = addon => {
+    const category = categories.find(item => item.names.includes(addon.name));
+    return groupGrids.get(category?.title || 'Venue & Event Services');
+  };
+  const ordered = [...PRICING.addons].sort((a,b) => {
+    const rank = item => {
+      const cat = categories.findIndex(x => x.names.includes(item.name));
+      return cat < 0 ? 9999 : cat * 100 + categories[cat].names.indexOf(item.name);
+    };
+    return rank(a)-rank(b);
+  });
+  ordered.forEach(addon => {
     if (addon.name === 'Full-Day Upgrade' && !canUpgradeFullDay()) { state.addons[addon.name].selected = false; return; }
     const s = state.addons[addon.name];
     const included = addonIsIncluded(addon);
@@ -1493,7 +1550,7 @@ function renderAddons(){
     let bodyExtra = '';
     if (isSpaceLinen(addon)) {
       priceLabel = 'Included up to 14 total';
-      bodyExtra = '<div class="addon-included-tag">Choose your linen colors for self-setup. Selected: ' + (selectedLinenQty('Black Linen') + selectedLinenQty('White Linen')) + ' of 14 included; extra linens $10 each.</div>';
+      bodyExtra = '<div class="addon-included-tag">Self-setup. Selected: ' + (selectedLinenQty('Black Linen') + selectedLinenQty('White Linen')) + ' of 14 included; extra linens $10 each.</div>';
     }
     if (included){
       bodyExtra = '<div class="addon-included-tag">&#10003; ' + (addon.includedIn && addon.includedIn.includes(pkgName) ? 'Included in your package' : 'Included with Full Service Event Planning') + '</div>';
@@ -1544,7 +1601,7 @@ function renderAddons(){
         updateSummary();
       });
     }
-    grid.appendChild(card);
+    groupFor(addon).appendChild(card);
   });
 
   renderSecurity();
@@ -1908,10 +1965,19 @@ function getStartTimeWindow(){
 function populateStartTimes(){
   document.getElementById('startTimeLabel').textContent = state.bookingType === 'booth' ? 'Preferred Start Time *' : 'Preferred Venue Access Time *';
   document.getElementById('venueAccessHelp').style.display = state.bookingType === 'booth' ? 'none' : 'block';
-  document.getElementById('venueAccessHelp').textContent = state.package?.name === 'The Elevated' && state.package.hours === 7
-    ? '7 hours venue access, including setup, event and cleanup.'
-    : ['The Space','Hourly Rental'].includes(state.package?.name) ? 'Space-only rentals are self-setup, including linens. Optional setup is $150 and does not extend rental time. Access includes setup, event and cleanup.' : 'Choose the time you need to enter for setup and decorating. Your rental time includes setup, your event, and cleanup.';
-  if (state.bookingType === 'venue') document.getElementById('venueAccessHelp').textContent += " Last call: 30 minutes before access ends. Fri–Sat: event ends by 12:30 AM, venue cleared by 1:00 AM. Sun–Thu: event ends by 10:30 PM, venue cleared by 11:00 PM.";
+  const accessHelp = document.getElementById('venueAccessHelp');
+  accessHelp.innerHTML = state.bookingType === 'venue' ? `
+    <p><strong>Venue Access Hours</strong></p>
+    <table class="access-schedule" aria-label="Venue access deadlines">
+      <thead><tr><th scope="col">Rental period</th><th scope="col">Event ends</th><th scope="col">Venue cleared</th></tr></thead>
+      <tbody><tr><td>Fri–Sat evening</td><td>12:30 AM</td><td>1:00 AM</td></tr>
+        <tr><td>Sun–Thu evening</td><td>10:30 PM</td><td>11:00 PM</td></tr>
+        <tr><td>Fri–Sun daytime</td><td>By 4 PM</td><td>4 PM</td></tr></tbody>
+    </table>
+    <p>Earliest access: 7 AM. Fri–Sun evening access: 5 PM or later.</p>
+    <p>Last call: 30 minutes before contracted access ends. Reserved time includes setup, event, breakdown and cleanup.</p>
+    ${['The Space','Hourly Rental'].includes(state.package?.name) ? '<p>Tables, chairs and linens are provided for self-setup. Optional setup: $150; no extra time.</p>' : ''}
+  ` : '';
   const sel = document.getElementById('startTime');
   const previewEl = document.getElementById('startEndPreview');
   const noSlotsEl = document.getElementById('noStartTimesMsg');
