@@ -713,7 +713,7 @@
             <div class="field" data-field="startTime">
               <label id="startTimeLabel" for="startTime">Preferred Venue Access Time *</label>
               <select id="startTime" aria-describedby="venueAccessHelp"></select>
-              <div class="note" id="venueAccessHelp" style="margin-top:6px;">Choose the time you need to enter for setup and decorating. Your rental time includes setup, your event, and cleanup.</div>
+              <div class="note" id="venueAccessHelp" style="margin-top:6px;">Choose your preferred venue access time. Rental time includes setup, your event and cleanup; space-only rentals are self-setup unless optional setup is requested.</div>
               <div class="note" id="startEndPreview" style="margin-top:6px;display:none;"></div>
               <div class="avail-msg warn" id="noStartTimesMsg" style="display:none;">Please contact us directly to arrange this booking</div>
               <div class="err">Please select a start time.</div>
@@ -831,7 +831,7 @@ const PRICING = {
     { name: 'Video & Audio Guest Book (Old-School Telephone)', price: 150, perUnit: false },
     { name: 'Digital Photo Booth', price: 200, perUnit: false },
     { name: 'Merch Store Setup', price: 200, perUnit: false },
-    { name: 'Custom Floor Plan & Table Setup', price: 100, perUnit: false, includedIn: ['The Elevated', 'The Signature'] },
+    { name: 'Venue Setup Service', price: 150, perUnit: false, includedIn: ['The Elevated', 'The Signature'] },
     { name: 'Post Event Cleaning',      price: 200,  perUnit: false, includedIn: ['The Elevated', 'The Signature'] },
     { name: 'Mini Magazine Booth',      price: 200,  perUnit: false, boothType: 'mini', includedIn: ['The Elevated'] },
     { name: 'Mid Magazine Booth',       price: 300,  perUnit: false, boothType: 'mid' },
@@ -888,15 +888,15 @@ const ADDON_DESCRIPTIONS = {
   })),
   'Chafing Dish Package': 'Chafing dishes and warming setup for catered food.',
   'Cocktail Tables': 'High-top cocktail tables (Add On/6 available). Included with The Signature; otherwise $12 per table including linen.',
-  'Custom Floor Plan & Table Setup': 'Custom floor plan layout and table setup: $100 add-on for The Space. Included with The Elevated and The Signature.',
+  'Venue Setup Service': 'Optional $150 per event: custom floor plan, arranging venue-provided tables and chairs, and placing venue-provided linens. Does not extend rental time or include decorating, breakdown or post-event cleaning. Included with The Elevated and The Signature.',
   '4-ft. Marquee Letters': 'Light-up letters, priced per piece.',
   '4-ft. Marquee Numbers': 'Light-up numbers, priced per piece.',
   'Cold Spark Machines (2)': 'Venue-arranged outdoor effect. Price covers both machines.',
   'Low-Lying Fog Machines (2)': 'Venue-arranged indoor effect. Price covers both machines.',
   'Champagne Wall': 'Holds 56 glasses. Glasses are not included.',
   'Proposal Setup': 'Includes a heart and flowers.',
-  'Black Linen': 'Black tablecloths. Space bookings include up to 14 black and/or white linens combined; additional linens are $10 each.',
-  'White Linen': 'White tablecloths. Space bookings include up to 14 black and/or white linens combined; additional linens are $10 each.',
+  'Black Linen': 'Black tablecloths. Space and hourly rentals include up to 14 black and/or white linens combined for self-setup; purchased additional linens are also supplied for self-setup at $10 each.',
+  'White Linen': 'White tablecloths. Space and hourly rentals include up to 14 black and/or white linens combined for self-setup; purchased additional linens are also supplied for self-setup at $10 each.',
   'Full-Day Upgrade': 'Upgrade a 6-hour Space or 7-hour Elevated package to 12 total hours for $600, subject to availability and approval. Replaces individually selected extra hours.',
   'Additional Hour': 'Extend your rental at $150 per hour, subject to availability and approval.',
   'Bartender': 'Professional bartending service for your event.',
@@ -912,8 +912,9 @@ const ADDON_DESCRIPTIONS = {
 const PACKAGE_HIGHLIGHTS = {
   "The Space": [
     "Complimentary Uplighting",
-    "100 clear acrylic chairs and tables",
-    "Black and/or white linens for 10 guest tables, 2 buffet tables and 2 cake/gift tables",
+    "100 clear acrylic chairs and tables provided for self-setup",
+    "Black and/or white linens supplied for self-setup for 10 guest tables, 2 buffet tables and 2 cake/gift tables",
+    "Optional Venue Setup Service — $150 per event; no extra rental time",
     "Kitchenette, TVs, Wi-Fi, speaker and microphone",
     "Mobile bar station included",
     "Parking and ADA-accessible restrooms",
@@ -954,7 +955,7 @@ const PACKAGE_INCLUDES = {
   "The Space": [
     "Complimentary Uplighting",
     "100 clear acrylic chairs",
-    "Tables provided; custom floor plan layout and table setup available as a $100 add-on",
+    "Tables and chairs provided, not arranged. Optional Venue Setup Service — $150 per event; no extra rental time",
     "10 round 60-inch tables (seats 8–10 people per table), 2 eight-foot and 8 six-foot rectangular tables",
     "Kitchenette with microwave, catering food warmer, prep table, and refrigerator",
     "TVs",
@@ -963,7 +964,7 @@ const PACKAGE_INCLUDES = {
     "Wi-Fi, Bluetooth speaker and microphone",
     "On-site parking and ADA-accessible restrooms",
     "Outside vendors welcome under venue guidelines",
-    "Black and/or white linens included for 10 guest tables, 2 buffet tables and 2 cake/gift tables (14 total; any mix of black and white)",
+    "Black and/or white linens included for self-setup (not placed) for 10 guest tables, 2 buffet tables and 2 cake/gift tables (14 total; any mix of black and white)",
     "Decor, a Magazine Booth, and ordinary post-event cleaning are not included",
     "All setup, breakdown, cleaning, and checkout must fit within reserved hours"
   ],
@@ -1469,7 +1470,7 @@ function renderAddons(){
     let bodyExtra = '';
     if (isSpaceLinen(addon)) {
       priceLabel = 'Included up to 14 total';
-      bodyExtra = '<div class="addon-included-tag">Choose your preferred mix of black and white. Selected: ' + (selectedLinenQty('Black Linen') + selectedLinenQty('White Linen')) + ' of 14 included; extra linens $10 each.</div>';
+      bodyExtra = '<div class="addon-included-tag">Choose your preferred mix of black and white, supplied for self-setup. Selected: ' + (selectedLinenQty('Black Linen') + selectedLinenQty('White Linen')) + ' of 14 included; extra linens $10 each.</div>';
     }
     if (included){
       bodyExtra = '<div class="addon-included-tag">&#10003; ' + (addon.includedIn && addon.includedIn.includes(pkgName) ? 'Included in your package' : 'Included with Full Service Event Planning') + '</div>';
@@ -1887,7 +1888,7 @@ function populateStartTimes(){
   document.getElementById('venueAccessHelp').style.display = state.bookingType === 'booth' ? 'none' : 'block';
   document.getElementById('venueAccessHelp').textContent = state.package?.name === 'The Elevated' && state.package.hours === 7
     ? 'Seven total access hours: six standard rental hours (including setup, event and breakdown) plus one complimentary hour reserved for décor setup. Sunday 4–11 PM access is subject to availability and management approval; 4–5 PM is reserved for décor setup.'
-    : 'Choose the time you need to enter for setup and decorating. Your rental time includes setup, your event, and cleanup.';
+    : ['The Space','Hourly Rental'].includes(state.package?.name) ? 'Choose your preferred venue access time. Space-only rentals are self-setup, including tables, chairs and venue-provided linens. Optional setup is $150 and does not extend rental time. Your reserved hours include your setup, event and cleanup.' : 'Choose the time you need to enter for setup and decorating. Your rental time includes setup, your event, and cleanup.';
   const sel = document.getElementById('startTime');
   const previewEl = document.getElementById('startEndPreview');
   const noSlotsEl = document.getElementById('noStartTimesMsg');
@@ -2183,7 +2184,7 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
     guests: state.form.guestCount,
     notes: [
       state.form.additionalInfo,
-      state.bookingType === 'venue' && ['The Space','Hourly Rental'].includes(state.package.name) ? 'Space linens: 14 black and/or white included (10 guest, 2 buffet, 2 cake/gift). Selected black: '+(addonQty['Black Linen']||0)+', white: '+(addonQty['White Linen']||0)+'. Confirm any unspecified colors before event.' : '',
+      state.bookingType === 'venue' && ['The Space','Hourly Rental'].includes(state.package.name) ? 'Space linens: 14 black and/or white included for self-setup (10 guest, 2 buffet, 2 cake/gift); purchased linens are also self-setup unless optional Venue Setup Service is requested. Selected black: '+(addonQty['Black Linen']||0)+', white: '+(addonQty['White Linen']||0)+'. Confirm any unspecified colors before event.' : '',
       state.bookingType === 'venue' && state.package.name === 'The Elevated' && state.package.hours === 7 ? 'Seven-hour Elevated rental includes one dedicated décor setup hour. Sunday 4 PM access is subject to availability and management approval.' : '',
       selectedAddons.includes(PRICING.booth.customCoverHeader.name) ? `${PRICING.booth.customCoverHeader.name} selected (+${fmtMoney(PRICING.booth.customCoverHeader.price)}).` : '',
       state.boothType === 'mid' || selectedAddons.includes('Mid Magazine Booth') ? 'Mid Magazine Booth requested. Confirm availability manually before invoicing.' : '',
@@ -2225,7 +2226,7 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
     photography: selectedAddons.includes('Photography') ? 'Yes' : 'No',
     videography: selectedAddons.includes('Videography') ? 'Yes' : 'No',
     cocktail_qty: state.bookingType === 'venue' && currentPackageName() === 'The Signature' ? 6 : (addonQty['Cocktail Tables'] || 0),
-    custom_floor_plan_table_setup: selectedAddons.includes('Custom Floor Plan & Table Setup') ? 'Yes' : 'No',
+    custom_floor_plan_table_setup: selectedAddons.includes('Venue Setup Service') ? 'Yes' : 'No',
     marquee_qty: (addonQty['4-ft. Marquee Letters'] || 0) + (addonQty['4-ft. Marquee Numbers'] || 0) + (state.bookingType === 'venue' ? includedMarqueeQuantity() : 0),
     black_linen: addonQty['Black Linen'] || 0,
     white_linen: addonQty['White Linen'] || 0,
