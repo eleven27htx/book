@@ -555,7 +555,7 @@
               <li>An electrical outlet is required at your venue</li>
               <li>Photography services not included</li>
             </ul>
-            <p class="booth-cover"><strong>Included cover</strong><br>Your cover includes the Vogue-style header, event date, barcode, up to 4 phrases, and up to 2 colors.</p>
+            <p class="booth-cover"><strong>Custom cover included</strong></p>
           </section>
           <label class="booth-option-check">
             <input type="checkbox" id="outsideDeliveryArea">
@@ -604,7 +604,7 @@
           <h2>Select Your Package</h2>
           <div class="step-sub" id="pkgSub"></div>
           <div id="pkgContainer"></div>
-          <div class="note" id="pkgAddlHourNote">Upgrade a 6-hour Space or 7-hour Elevated event to 12 total hours for $600. Individual additional hours remain $150/hour. Subject to availability and approval.</div>
+          <div class="note" id="pkgAddlHourNote">12-hour upgrade: The Space +$600; The Elevated +$500. Additional hours $150/hour, subject to availability.</div>
           <div class="btn-row">
             <button class="btn btn-ghost" id="back2" type="button">Back</button>
             <button class="btn btn-primary" id="next2" disabled>Next</button>
@@ -689,7 +689,7 @@
                 <label>Custom Wording for Cover *</label>
                 <input type="text" id="customWordingRequest" placeholder="Event date, up to 4 phrases, and optional custom header request">
                 <div class="note" style="margin-top:6px;">Enter the date and wording exactly as they should appear. Include your preferred lettering or accent color and any custom header request here.</div>
-                <p class="note">Your custom cover includes the Vogue-style header, event date, barcode, up to 4 phrases, and up to 2 colors. A fully custom header is available for an additional $50.</p>
+                <p class="note">Custom cover.</p>
                 <div class="err">Custom wording is required.</div>
               </div>
               <div class="field full" data-field="coverColorPreference">
@@ -713,7 +713,7 @@
             <div class="field" data-field="startTime">
               <label id="startTimeLabel" for="startTime">Preferred Venue Access Time *</label>
               <select id="startTime" aria-describedby="venueAccessHelp"></select>
-              <div class="note" id="venueAccessHelp" style="margin-top:6px;">Choose your preferred venue access time. Rental time includes setup, your event and cleanup; space-only rentals are self-setup unless optional setup is requested. Last call is 30 minutes before venue access ends. For rentals ending at 1:00 AM, events must end by 12:30 AM, with cleanup and departure from the building and parking lot completed by 1:00 AM.</div>
+              <div class="note" id="venueAccessHelp" style="margin-top:6px;">Choose your preferred venue access time. Rental time includes setup, your event and cleanup; space-only rentals are self-setup unless optional setup is requested. Last call: 30 minutes before access ends. Fri–Sat: event ends by 12:30 AM, venue cleared by 1:00 AM. Sun–Thu: event ends by 10:30 PM, venue cleared by 11:00 PM.</div>
               <div class="note" id="startEndPreview" style="margin-top:6px;display:none;"></div>
               <div class="avail-msg warn" id="noStartTimesMsg" style="display:none;">Please contact us directly to arrange this booking</div>
               <div class="err">Please select a start time.</div>
@@ -808,21 +808,21 @@ const PRICING = {
       { name: 'The Space',     hours: 6,  price: 1050 },
       { name: 'The Space',     hours: 12, price: 1650 },
       { name: 'The Elevated',    hours: 7,  price: 3000 },
-      { name: 'The Elevated',    hours: 12, price: 3600 },
+      { name: 'The Elevated',    hours: 12, price: 3500 },
       { name: 'The Signature', hours: 12, price: 4727 }
     ],
     saturday: [
       { name: 'The Space',     hours: 6,  price: 1250 },
       { name: 'The Space',     hours: 12, price: 1850 },
       { name: 'The Elevated',    hours: 7,  price: 3300 },
-      { name: 'The Elevated',    hours: 12, price: 3900 },
+      { name: 'The Elevated',    hours: 12, price: 3800 },
       { name: 'The Signature', hours: 12, price: 5027 }
     ],
     sunday: [
       { name: 'The Space',     hours: 6,  price: 950 },
       { name: 'The Space',     hours: 12, price: 1550 },
       { name: 'The Elevated',    hours: 7,  price: 3000 },
-      { name: 'The Elevated',    hours: 12, price: 3600 },
+      { name: 'The Elevated',    hours: 12, price: 3500 },
       { name: 'The Signature', hours: 12, price: 4727 }
     ]
   },
@@ -847,7 +847,7 @@ const PRICING = {
     { name: 'Proposal Setup', price: 210 },
     { name: 'Black Linen',              price: 10,   perUnit: true,  maxQty: 16, includedIn: ['The Elevated', 'The Signature'] },
     { name: 'White Linen',              price: 10,   perUnit: true,  maxQty: 16, includedIn: ['The Elevated', 'The Signature'] },
-    { name: 'Full-Day Upgrade', price: 600, perUnit: false },
+    { name: 'Full-Day Upgrade', price: 600, perUnit: false, packagePrices: { 'The Elevated': 500 } },
     { name: 'Additional Hour',          price: 150,  perUnit: true,  maxQty: 4  },
     { name: 'Bartender',                price: 0,    customQuote: true },
     { name: 'Security',                 price: 50, security: true, includedIn: ['The Elevated', 'The Signature'] },
@@ -875,7 +875,7 @@ const PRICING = {
 };
 // ============================================================
 
-const BOOTH_COVER_DETAILS = "Your custom cover includes the Vogue-style header, event date, barcode, up to 4 phrases, and up to 2 colors. A fully custom header is available for an additional $50.";
+const BOOTH_COVER_DETAILS = "Custom cover.";
 const ADDON_DESCRIPTIONS = {
   'Wine Cart': 'Compact decorative wine and beverage cart available for use during your event. Beverages, glassware, and styling are not included.',
   'Video & Audio Guest Book (Old-School Telephone)': 'Guests can record video and voice messages. Includes a 30-second to 2-minute video recap. $150 per event.',
@@ -884,23 +884,23 @@ const ADDON_DESCRIPTIONS = {
   'Post Event Cleaning': 'Ordinary post-event cleaning. Customers and vendors must still remove food, decor, rentals, belongings, and equipment within the reserved time.',
   ...Object.fromEntries(['mini', 'mid', 'fullSize'].map(key => {
     const { name, dimensions } = PRICING.booth[key];
-    return [name, `Interactive magazine-cover photo experience. Dimensions (H × W × D): ${dimensions}. ${BOOTH_COVER_DETAILS}`];
+    return [name, `Custom interactive magazine-cover experience. Dimensions (H × W × D): ${dimensions}. ${BOOTH_COVER_DETAILS} Not a photo booth; photography services not included.`];
   })),
   'Chafing Dish Package': 'Chafing dishes and warming setup for catered food.',
   'Cocktail Tables': 'High-top cocktail tables (Add On/6 available). Included with The Signature; otherwise $12 per table including linen.',
-  'Venue Setup Service': 'Optional $150 per event: custom floor plan, arranging venue-provided tables and chairs, and placing venue-provided linens. Does not extend rental time or include decorating, breakdown or post-event cleaning. Included with The Elevated and The Signature.',
+  'Venue Setup Service': 'Custom floor plan, arranging tables and chairs, and placing venue-provided linens. Optional; does not extend rental time. Included with The Elevated and The Signature.',
   '4-ft. Marquee Letters': 'Light-up letters, priced per piece.',
   '4-ft. Marquee Numbers': 'Light-up numbers, priced per piece.',
   'Cold Spark Machines (2)': 'Venue-arranged outdoor effect. Price covers both machines.',
   'Low-Lying Fog Machines (2)': 'Venue-arranged indoor effect. Price covers both machines.',
   'Champagne Wall': 'Holds 56 glasses. Glasses are not included.',
   'Proposal Setup': 'Includes a heart and flowers.',
-  'Black Linen': 'Black tablecloths. Space and hourly rentals include up to 14 black and/or white linens combined for self-setup; purchased additional linens are also supplied for self-setup at $10 each.',
-  'White Linen': 'White tablecloths. Space and hourly rentals include up to 14 black and/or white linens combined for self-setup; purchased additional linens are also supplied for self-setup at $10 each.',
-  'Full-Day Upgrade': 'Upgrade a 6-hour Space or 7-hour Elevated package to 12 total hours for $600, subject to availability and approval. Replaces individually selected extra hours.',
+  'Black Linen': 'Black linens supplied for self-setup.',
+  'White Linen': 'White linens supplied for self-setup.',
+  'Full-Day Upgrade': 'Upgrade to 12 hours: The Space +$600; The Elevated +$500, subject to availability.',
   'Additional Hour': 'Extend your rental at $150 per hour, subject to availability and approval.',
   'Bartender': 'Professional bartending service for your event.',
-  'Security': 'Venue-contracted security is a mandatory add-on for every Space booking and is priced separately at $50 per officer per hour. Rare exceptions require prior written owner approval. Security remains included with The Elevated and The Signature. Staffing and coverage are confirmed by Eleven 27.',
+  'Security': 'Required for The Space and hourly rentals: $50/officer/hour of event coverage. Included with The Elevated and The Signature.',
   'Full Service Event Planning': 'Full-service event planning, including day-of and vendor coordination. Coordination is included in this price.',
   'Day of/Vendor Coordination': 'Day-of and vendor coordination to keep your event on track.',
   'Catering': 'Catering options tailored to your guest count.',
@@ -913,7 +913,7 @@ const PACKAGE_HIGHLIGHTS = {
   "The Space": [
     "Complimentary Uplighting",
     "100 clear acrylic chairs and tables provided for self-setup",
-    "Black and/or white linens supplied for self-setup for 10 guest tables, 2 buffet tables and 2 cake/gift tables",
+    "Black and/or white linens for up to 14 tables. Supplied for self-setup.",
     "Optional Venue Setup Service — $150 per event; no extra rental time",
     "Kitchenette, TVs, Wi-Fi, speaker and microphone",
     "Mobile bar station included",
@@ -960,12 +960,11 @@ const PACKAGE_INCLUDES = {
     "Kitchenette with microwave, catering food warmer, prep table, and refrigerator",
     "TVs",
     "Mobile Bar Station — Included. Complimentary 4ft collapsible mobile bar station available for guest beverage service. Bartender and beverages are not included.",
-    "Venue-contracted security is a mandatory add-on for every Space booking, priced separately at $50 per officer per hour. Rare exceptions require prior written owner approval.",
+    "Mandatory security: $50/officer/hour of event coverage.",
     "Wi-Fi, Bluetooth speaker and microphone",
     "On-site parking and ADA-accessible restrooms",
     "Outside vendors welcome under venue guidelines",
-    "Black and/or white linens included for self-setup (not placed) for 10 guest tables, 2 buffet tables and 2 cake/gift tables (14 total; any mix of black and white)",
-    "Decor, a Magazine Booth, and ordinary post-event cleaning are not included",
+    "Black and/or white linens for up to 14 tables. Supplied for self-setup.",
     "All setup, breakdown, cleaning, and checkout must fit within reserved hours"
   ],
   "The Elevated": [
@@ -1024,6 +1023,30 @@ const PACKAGE_INCLUDES = {
     "Two servers for four hours",
     "Combined vendor and day-of coordination",
     "Setup, breakdown, linen care, and post-event cleaning included"
+  ]
+};
+
+const PACKAGE_MORE_INCLUSIONS = {
+  "The Space": [
+    "Furniture: 10 round 60-inch tables, 2 eight-foot and 8 six-foot rectangular tables",
+    "Kitchenette equipment: microwave, catering food warmer, prep table and refrigerator"
+  ],
+  "The Elevated": [
+    "100 clear acrylic chairs; 10 round and 10 rectangular tables",
+    "Kitchenette, TVs, Wi-Fi, speaker and microphone",
+    "Mobile bar station, parking and ADA-accessible restrooms",
+    "Outside vendors welcome",
+    "Decorator service and delivery; linen care"
+  ],
+  "The Signature": [
+    "100 clear acrylic chairs; 10 round and 10 rectangular tables",
+    "Custom floor plan and table setup",
+    "Kitchenette, TVs, Wi-Fi, speaker and microphone",
+    "Mobile bar station, parking and ADA-accessible restrooms",
+    "Outside vendors welcome",
+    "Up to 6 cocktail tables",
+    "Charger plates, napkins and welcome sign",
+    "Decorator service and delivery; linen care"
   ]
 };
 
@@ -1364,14 +1387,14 @@ function renderPackages(){
       const card = document.createElement('div');
       const isSelected = state.package && state.package.type === 'package' && state.package.name === pkg.name && state.package.hours === pkg.hours;
       card.className = 'pkg-card' + (isSelected ? ' selected' : '');
-      const includes = PACKAGE_INCLUDES[pkg.name] || [];
+      const includes = PACKAGE_MORE_INCLUSIONS[pkg.name] || [];
       card.innerHTML = `
         ${pkg.name === 'The Elevated' && pkg.hours === 7 ? '<div class="pkg-badge">Most Popular</div>' : ''}
         <div class="pkg-name">${pkg.name}</div>
-        <div class="pkg-hours">${pkg.hours} hours${pkg.name === 'The Elevated' && pkg.hours === 7 ? ' (6 standard rental hours + 1 décor setup hour)' : ''}</div>
+        <div class="pkg-hours">${pkg.hours} hours access</div>
         <div class="pkg-price">${pkg.startingAt ? 'Starting at ' : ''}${fmtMoney(pkg.price)}${pkg.customQuote ? '<br><small>Custom quote required. Our team will contact you.</small>' : ''}</div>
         <ul class="pkg-includes">${(PACKAGE_HIGHLIGHTS[pkg.name] || []).map(i=>`<li>${i}</li>`).join('')}</ul>
-        <details class="package-details"><summary>See everything included</summary><ul class="pkg-includes">${includes.map(i=>`<li>${i}</li>`).join('')}</ul></details><button type="button" class="btn btn-ghost select-package" style="margin-top:16px;width:100%;">${isSelected ? 'Selected' : 'Select package'}</button>
+        <details class="package-details"><summary>More inclusions</summary><ul class="pkg-includes">${includes.map(i=>`<li>${i}</li>`).join('')}</ul></details><button type="button" class="btn btn-ghost select-package" style="margin-top:16px;width:100%;">${isSelected ? 'Selected' : 'Select package'}</button>
       `;
       card.addEventListener('click', (e) => { if (e.target.closest('details')) return; selectPackage({ type:'package', name:pkg.name, hours:pkg.hours, price:pkg.price, customQuote: !!pkg.customQuote, startingAt: !!pkg.startingAt }); });
       grid.appendChild(card);
@@ -1426,7 +1449,7 @@ function paidSecurityRequired(){
 }
 
 function securityQuoteNotice(){
-  return paidSecurityRequired() ? '<p class="note">Venue-contracted security costs $50 per officer per hour of actual event coverage, excluding setup and breakdown. Rare exceptions require prior written owner approval.</p>' : '';
+  return paidSecurityRequired() ? '<p class="note">Security: $50/officer/hour of event coverage, excluding setup and breakdown. Exceptions require written owner approval.</p>' : '';
 }
 
 function addonPrice(addon){
@@ -1470,7 +1493,7 @@ function renderAddons(){
     let bodyExtra = '';
     if (isSpaceLinen(addon)) {
       priceLabel = 'Included up to 14 total';
-      bodyExtra = '<div class="addon-included-tag">Choose your preferred mix of black and white, supplied for self-setup. Selected: ' + (selectedLinenQty('Black Linen') + selectedLinenQty('White Linen')) + ' of 14 included; extra linens $10 each.</div>';
+      bodyExtra = '<div class="addon-included-tag">Choose your linen colors for self-setup. Selected: ' + (selectedLinenQty('Black Linen') + selectedLinenQty('White Linen')) + ' of 14 included; extra linens $10 each.</div>';
     }
     if (included){
       bodyExtra = '<div class="addon-included-tag">&#10003; ' + (addon.includedIn && addon.includedIn.includes(pkgName) ? 'Included in your package' : 'Included with Full Service Event Planning') + '</div>';
@@ -1854,16 +1877,15 @@ function venueClosingMinute(date) {
 function venueSplitDay(date) {
   return [0, 5, 6].includes(new Date(date + 'T12:00:00Z').getUTCDay());
 }
-function venueStartOptions(date, hours, fullDay, morningOnly, sundayElevatedSetup=false) {
+function venueStartOptions(date, hours, fullDay, morningOnly) {
   if (!Number.isFinite(hours) || hours < 4) return [];
   const closing = venueClosingMinute(date);
-  const allowSetup = sundayElevatedSetup && hours === 7 && new Date(date + 'T12:00:00Z').getUTCDay() === 0 && !fullDay && !morningOnly;
   const segments = venueSplitDay(date) && !fullDay
-    ? (morningOnly ? [[420, 960]] : [[420, 960], [allowSetup ? 960 : 1020, closing]])
+    ? (morningOnly ? [[420, 960]] : [[420, 960], [1020, closing]])
     : [[420, closing]];
   const starts = [];
   segments.forEach(function(segment) {
-    for (let minute = segment[0]; minute + hours * 60 <= segment[1]; minute += 30) { if (!venueSplitDay(date) || fullDay || minute < 960 || [1020,1080,1140].includes(minute) || (allowSetup && minute===960)) starts.push(minute); }
+    for (let minute = segment[0]; minute + hours * 60 <= segment[1]; minute += 30) { if (!venueSplitDay(date) || fullDay || minute < 960 || [1020,1080,1140].includes(minute)) starts.push(minute); }
   });
   return starts;
 }
@@ -1887,9 +1909,9 @@ function populateStartTimes(){
   document.getElementById('startTimeLabel').textContent = state.bookingType === 'booth' ? 'Preferred Start Time *' : 'Preferred Venue Access Time *';
   document.getElementById('venueAccessHelp').style.display = state.bookingType === 'booth' ? 'none' : 'block';
   document.getElementById('venueAccessHelp').textContent = state.package?.name === 'The Elevated' && state.package.hours === 7
-    ? 'Seven total access hours: six standard rental hours (including setup, event and breakdown) plus one complimentary hour reserved for décor setup. Sunday 4–11 PM access is subject to availability and management approval; 4–5 PM is reserved for décor setup.'
-    : ['The Space','Hourly Rental'].includes(state.package?.name) ? 'Choose your preferred venue access time. Space-only rentals are self-setup, including tables, chairs and venue-provided linens. Optional setup is $150 and does not extend rental time. Your reserved hours include your setup, event and cleanup.' : 'Choose the time you need to enter for setup and decorating. Your rental time includes setup, your event, and cleanup.';
-  if (state.bookingType === 'venue') document.getElementById('venueAccessHelp').textContent += " Last call is 30 minutes before venue access ends. For rentals ending at 1:00 AM, events must end by 12:30 AM, with cleanup and departure from the building and parking lot completed by 1:00 AM.";
+    ? '7 hours venue access, including setup, event and cleanup.'
+    : ['The Space','Hourly Rental'].includes(state.package?.name) ? 'Space-only rentals are self-setup, including linens. Optional setup is $150 and does not extend rental time. Access includes setup, event and cleanup.' : 'Choose the time you need to enter for setup and decorating. Your rental time includes setup, your event, and cleanup.';
+  if (state.bookingType === 'venue') document.getElementById('venueAccessHelp').textContent += " Last call: 30 minutes before access ends. Fri–Sat: event ends by 12:30 AM, venue cleared by 1:00 AM. Sun–Thu: event ends by 10:30 PM, venue cleared by 11:00 PM.";
   const sel = document.getElementById('startTime');
   const previewEl = document.getElementById('startEndPreview');
   const noSlotsEl = document.getElementById('noStartTimesMsg');
@@ -1918,7 +1940,7 @@ function populateStartTimes(){
     const hours = reservedHours();
     const morningOnly = state.pricingTier === 'friday' && state.package.type === 'hourly';
     const busy = state.selectedDayData && state.selectedDayData.venueBusy;
-    if (Array.isArray(busy)) venueStartOptions(state.selectedDateStr,hours,state.package.hours>=12 || hours>state.package.hours,morningOnly,state.package.name==='The Elevated' && state.package.hours===7)
+    if (Array.isArray(busy)) venueStartOptions(state.selectedDateStr,hours,state.package.hours>=12 || hours>state.package.hours,morningOnly)
       .filter(minute=>venueRangeFree(state.selectedDateStr,minute,minute+hours*60,busy)).forEach(minute=>candidates.push(minute));
   } else {
     for (let minute=win.earliest;minute<=win.latestStart;minute+=30) candidates.push(minute);
@@ -2065,7 +2087,7 @@ function renderReview(){
         ${!deposit.full ? `<div class="line"><span>${isBooth ? 'Balance Due Prior To Setup' : 'Balance Remaining'}</span><span>${fmtMoney(deposit.balance)}</span></div>` : ''}
       </div>
       <div class="hold-note">${state.boothType === 'mid' ? 'This inquiry does not hold your date. Our team will confirm availability before sending an invoice.' : 'Your date will be tentatively held for 24 hours pending booking deposit payment.'}</div>
-      ${isBooth ? '' : '<p class="note">Your Booking Deposit is non-refundable and applies toward your event total. A separate $300 Refundable Damage Deposit is invoiced one week before your event and due via Zelle or invoice link no later than 48 hours before your event and refunded within 48 hours afterward, subject to the rental agreement. This damage deposit is separate from venue-arranged security officers.</p>'}
+      ${isBooth ? '' : '<p class="note">The Booking Deposit (applied to balance) is non-refundable and separate from the $300 Refundable Damage Deposit. The damage deposit is due 48 hours before your event and refunded within 48 hours afterward, subject to your rental agreement.</p>'}
     </div>
   `;
   document.getElementById('reviewContainer').innerHTML = html;
@@ -2186,7 +2208,7 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
     notes: [
       state.form.additionalInfo,
       state.bookingType === 'venue' && ['The Space','Hourly Rental'].includes(state.package.name) ? 'Space linens: 14 black and/or white included for self-setup (10 guest, 2 buffet, 2 cake/gift); purchased linens are also self-setup unless optional Venue Setup Service is requested. Selected black: '+(addonQty['Black Linen']||0)+', white: '+(addonQty['White Linen']||0)+'. Confirm any unspecified colors before event.' : '',
-      state.bookingType === 'venue' && state.package.name === 'The Elevated' && state.package.hours === 7 ? 'Seven-hour Elevated rental includes one dedicated décor setup hour. Sunday 4 PM access is subject to availability and management approval.' : '',
+      state.bookingType === 'venue' && state.package.name === 'The Elevated' && state.package.hours === 7 ? '7 hours venue access.' : '',
       selectedAddons.includes(PRICING.booth.customCoverHeader.name) ? `${PRICING.booth.customCoverHeader.name} selected (+${fmtMoney(PRICING.booth.customCoverHeader.price)}).` : '',
       state.boothType === 'mid' || selectedAddons.includes('Mid Magazine Booth') ? 'Mid Magazine Booth requested. Confirm availability manually before invoicing.' : '',
       state.bookingType === 'venue' ? 'Package: ' + state.package.name + ' (' + state.package.hours + ' hours); base price: ' + fmtMoney(state.package.price) + '. Package details: ' + (PACKAGE_INCLUDES[state.package.name] || []).join('; ') : '',
